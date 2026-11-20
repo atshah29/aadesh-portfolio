@@ -10,8 +10,12 @@ export default function ElectricCardEnergy() {
   const [target, setTarget] = useState(null);
   const [active, setActive] = useState(false);
   const [enabled, setEnabled] = useState(false);
+  const [color, setColor] = useState('#8cf3b5');
 
   useEffect(() => {
+    const theme = () => setColor(getComputedStyle(document.documentElement).getPropertyValue('--electric').trim() || '#8cf3b5');
+    theme();
+    document.addEventListener('portfolio:theme', theme);
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
       const allowed = !motion.matches;
@@ -31,6 +35,7 @@ export default function ElectricCardEnergy() {
     const initial = document.querySelector('[data-energy-card][data-powered]');
     if (initial) power({ detail: initial });
     return () => {
+      document.removeEventListener('portfolio:theme', theme);
       document.removeEventListener('portfolio:card-power', power);
       motion.removeEventListener('change', sync);
     };
@@ -40,7 +45,7 @@ export default function ElectricCardEnergy() {
   return createPortal(
     <ElectricBorder
       className="work-card-electric"
-      color="#8cf3b5"
+      color={color}
       active={active}
       speed={0.8}
       chaos={0.14}

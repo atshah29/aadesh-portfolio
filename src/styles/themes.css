@@ -1,0 +1,89 @@
+:root {
+  --header-bg: #0d171ce6;
+  --feature-bg: linear-gradient(145deg, #1e343a, #13242a 80%);
+  --feature-active-fill: #29453f;
+  --diagram-line: #466663;
+  --diagram-soft-line: #658778;
+  --diagram-node: #172b2d;
+  --diagram-stage: #15272c;
+  --diagram-label: #c3d7d0;
+  --electric: #8cf3b5;
+  --dock-bg: #142229f5;
+  --dock-selected: #29453f;
+  --shadow: #0005;
+  --thread-color: #8acba7;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f4ee;
+  --surface: #fcfcf7;
+  --surface-raised: #e9eee6;
+  --ink: #172d28;
+  --muted: #4d625a;
+  --faint: #5b7066;
+  --accent: #196346;
+  --line: #c8d2c7;
+  --pale: #e8eee4;
+  --feature-muted: #4a6455;
+  --header-bg: #f5f4eeee;
+  --feature-bg: linear-gradient(145deg, #eef3e7, #e0eadd 80%);
+  --feature-active-fill: #c3dfc9;
+  --diagram-line: #7a9485;
+  --diagram-soft-line: #658773;
+  --diagram-node: #e1ebdd;
+  --diagram-stage: #edf3e7;
+  --diagram-label: #294638;
+  --electric: #158456;
+  --dock-bg: #fafbf5f5;
+  --dock-selected: #dfebda;
+  --shadow: #193b2524;
+  --thread-color: #287b52;
+}
+html { scrollbar-color: var(--diagram-line) var(--bg); }
+body { caret-color: var(--accent); }
+::selection { background: var(--accent); color: var(--bg); }
+.site-header { background: var(--header-bg); border-color: var(--line); }
+.hero-feature { background: var(--feature-bg); }
+.hero-kicker::before { background: var(--bg); opacity: .8; }
+:root[data-theme='light'] body::before { background: radial-gradient(ellipse at 90% 0%, #b3cdb52b, transparent 48%); }
+:root[data-theme='light'] .hero-feature { border-color: #a5bca9; box-shadow: 0 24px 60px -36px #284d3038; }
+:root[data-theme='light'] .project-surface { border-color: var(--line); }
+:root[data-theme='light'] .tag { color: #42604e; background: #eaf0e5; border-color: #c9d6c7; }
+:root[data-theme='light'] .thumb-corner { color: #d8f0df; }
+:root[data-theme='light'] .signal-labels { color: var(--muted); }
+:root[data-theme='light'] :is(.feature-footnote, .feature-controls) { border-color: #b7cabb; }
+:root[data-theme='light'] .feature-explanations p,
+:root[data-theme='light'] .feature-instruction-legend { color: var(--diagram-label); }
+:root[data-theme='light'] .feature-steps button[aria-pressed='true'] { color: #153e29; background: #c4dfc7; border-color: var(--accent); }
+:root[data-theme='light'] .feature-steps button:active { background: #c4dfc7; }
+:root[data-theme='light'] :is(.feature-explore-toggle, .feature-steps button):hover { color: var(--accent); }
+:root[data-theme='light'] .feature-illustration .explore-signal { stroke: #0d6845; }
+:root[data-theme='light'] .feature-illustration .route-guide { stroke: #19634633; }
+:root[data-theme='light'] .feature-illustration .vehicle-halo { fill: #19634620; stroke: #19634666; }
+:root[data-theme='light'] .paper-icon { background: #e3ebde; border-color: #a3b69f; box-shadow: 7px 7px 0 #d5dfd0; }
+:root[data-theme='light'] :is(.flow > div, .bar-chart) { background: var(--surface); }
+:root[data-theme='light'] .stepper { background: #e5eddf; border-color: #abc0a8; }
+:root[data-theme='light'] :is(.stepper p, .step-tabs button) { color: #385340; }
+:root[data-theme='light'] .step-tabs button[aria-pressed='true'] { color: var(--bg); }
+:root[data-theme='light'] .bar-row:last-of-type div { background: var(--accent); color: var(--bg); }
+:root[data-theme='light'] .case-content a { text-decoration-color: #19634688; }
+:root[data-theme='light'] .portfolio-main[data-pointer-energy] { --faint: #506c5c; }
+:root[data-theme='light'] .portfolio-main [data-energy-card][data-powered] { outline-color: var(--electric); box-shadow: 0 0 20px -9px #15845666; animation: none; }
+:root[data-theme='light'] [data-powered] .project-surface,
+:root[data-theme='light'] .project:has(.project-disclosure[open]) .project-surface { background: #e6f1e3; border-color: var(--electric); }
+:root[data-theme='light'] .hero-feature[data-powered] { background: linear-gradient(145deg, #dcecd7, #e9f2e3); border-color: var(--electric); }
+:root[data-theme='light'] .project[data-powered] .project-preview h3,
+:root[data-theme='light'] .experience-row[data-powered] .company,
+:root[data-theme='light'] .moregrid > article[data-powered] h3,
+:root[data-theme='light'] .hero-feature[data-powered] .feature-bottom h2,
+:root[data-theme='light'] .project:has(.project-disclosure[open]) .project-preview h3,
+:root[data-theme='light'] .experience-row[open] .company { color: #145334; text-shadow: none; }
+:root[data-theme='light'] [data-illuminated] :is(h2, .section-number) { color: #145334 !important; text-shadow: none !important; }
+:root[data-theme='light'] .card-circuit { color: #287b52; }
+:root[data-theme='light'] .data-particle-stream i { background: #168450; }
+:root[data-theme='light'] .data-particle-stream .packet-glyph { color: #166b43; background: none; text-shadow: none; }
+:root[data-theme='light'] .image-viewer { background: var(--surface); }
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme='light'] .btn:hover { background: #245b43; color: #fff; }
+}
+:root[data-theme='light'] .textlink:active { color: var(--accent); }

@@ -24,12 +24,15 @@ export function initFeaturedProjects() {
   let focusPaused = false;
   let visible = false;
   let timer;
+  let readerOpen = false;
 
   root.dataset.enhanced = 'true';
 
   function illustration(index) {
     if (illustrations.has(index)) return illustrations.get(index);
     const slide = slides[index];
+    const palette = getComputedStyle(document.documentElement);
+    const color = token => palette.getPropertyValue(token).trim();
     let timeline;
     const context = gsap.context(() => {
       timeline = gsap.timeline({ paused: true, repeat: -1 });
@@ -46,18 +49,18 @@ export function initFeaturedProjects() {
         // A conceptual cycle: a confident prediction makes consumers ready before
         // the producer finishes; execution validates it, and retirement trains it.
         const stageCycle = gsap.timeline({ repeat: -1 });
-        stageCycle.to(stages[0], { stroke: '#b9e4c9', duration: 0.3 }, 0)
-          .to(stages[1], { stroke: '#b9e4c9', duration: 0.3 }, 0.35)
-          .to(predictor, { stroke: '#b9e4c9', fill: '#29453f', duration: 0.3 }, 0.7)
-          .to(stages[2], { stroke: '#b9e4c9', duration: 0.25 }, 1.45)
-          .to(dependent, { fill: '#b9e4c9', duration: 0.3 }, 1.65)
-          .to(producer, { fill: '#b9e4c9', duration: 0.3 }, 2.3)
-          .to(stages[3], { stroke: '#b9e4c9', duration: 0.25 }, 2.65)
+        stageCycle.to(stages[0], { stroke: color('--accent'), duration: 0.3 }, 0)
+          .to(stages[1], { stroke: color('--accent'), duration: 0.3 }, 0.35)
+          .to(predictor, { stroke: color('--accent'), fill: color('--feature-active-fill'), duration: 0.3 }, 0.7)
+          .to(stages[2], { stroke: color('--accent'), duration: 0.25 }, 1.45)
+          .to(dependent, { fill: color('--accent'), duration: 0.3 }, 1.65)
+          .to(producer, { fill: color('--accent'), duration: 0.3 }, 2.3)
+          .to(stages[3], { stroke: color('--accent'), duration: 0.25 }, 2.65)
           .to(validation, { opacity: 1, duration: 0.25 }, 2.8)
-          .to(stages[4], { stroke: '#b9e4c9', duration: 0.3 }, 3.1)
-          .to(stages, { stroke: '#466663', duration: 0.5 }, 4.1)
-          .to(predictor, { stroke: '#658778', fill: '#172b2d', duration: 0.5 }, 4.1)
-          .to([producer, dependent], { fill: '#466663', duration: 0.5 }, 4.1)
+          .to(stages[4], { stroke: color('--accent'), duration: 0.3 }, 3.1)
+          .to(stages, { stroke: color('--diagram-line'), duration: 0.5 }, 4.1)
+          .to(predictor, { stroke: color('--diagram-soft-line'), fill: color('--diagram-node'), duration: 0.5 }, 4.1)
+          .to([producer, dependent], { fill: color('--diagram-line'), duration: 0.5 }, 4.1)
           .to(validation, { opacity: 0.25, duration: 0.5 }, 4.1);
         timeline.add(stageCycle, 0)
           .fromTo(slide.querySelectorAll('[data-prediction-pulse], [data-prediction-branch]'), { strokeDashoffset: 36 }, { strokeDashoffset: 0, duration: 1.1, ease: 'none', repeat: -1 }, 0)
@@ -69,8 +72,8 @@ export function initFeaturedProjects() {
         timeline.fromTo(optimizer, { strokeDasharray: `24 ${length - 24}`, strokeDashoffset: length }, { strokeDashoffset: 0, duration, ease: 'none' }, 0);
         slide.querySelectorAll('[data-optimizer-node] rect').forEach((node, index) => {
           const arrival = duration * index * 100 / length;
-          timeline.to(node, { stroke: '#b9e4c9', duration: 0.2 }, arrival)
-            .to(node, { stroke: '#466663', duration: 0.35 }, arrival + 0.2);
+          timeline.to(node, { stroke: color('--accent'), duration: 0.2 }, arrival)
+            .to(node, { stroke: color('--diagram-line'), duration: 0.35 }, arrival + 0.2);
         });
       } else if (wave) {
         const flow = slide.querySelector('[data-audio-flow]');
@@ -90,8 +93,8 @@ export function initFeaturedProjects() {
         });
         const cnnArrival = travelTime(waveLength + 101);
         const cnnExit = travelTime(length - 41);
-        timeline.to(chip, { fill: '#29453f', stroke: '#b9e4c9', duration: 0.18 }, cnnArrival)
-          .to(chip, { fill: '#111d22', stroke: '#466663', duration: 0.24 }, cnnExit);
+        timeline.to(chip, { fill: color('--feature-active-fill'), stroke: color('--accent'), duration: 0.18 }, cnnArrival)
+          .to(chip, { fill: color('--surface'), stroke: color('--diagram-line'), duration: 0.24 }, cnnExit);
       } else if (route) {
         const distance = route.getTotalLength();
         const position = { progress: 0 };
@@ -176,7 +179,7 @@ export function initFeaturedProjects() {
   function sync() {
     clearClock();
     const paused = userPaused || manualHold || exploring || motion.matches;
-    const canAnimate = !paused && visible && !document.hidden;
+    const canAnimate = !paused && visible && !document.hidden && !readerOpen;
     const canRotate = canAnimate && !pointerPaused && !focusPaused;
     root.dataset.playing = String(canRotate);
     root.toggleAttribute('data-hero-motion-paused', userPaused || motion.matches);
@@ -286,6 +289,14 @@ export function initFeaturedProjects() {
         gsap.set(panel, { clearProps: 'opacity' });
       });
     }
+    sync();
+  });
+  document.addEventListener('portfolio:reader', event => { readerOpen = event.detail.open; sync(); });
+  document.addEventListener('portfolio:theme', () => {
+    slides.forEach((_, index) => resetIllustration(index));
+    explorers.forEach(explorer => explorer.reset());
+    explorers.clear();
+    if (exploring) setStep(Number(slides[current].dataset.explorationStep || 0), true, false);
     sync();
   });
   document.addEventListener('visibilitychange', sync);

@@ -5,6 +5,7 @@ export function initWorkCardEnergy() {
   if (!stream || stream.dataset.enhanced) return;
   stream.dataset.enhanced = 'true';
   const main = document.querySelector('.portfolio-main');
+  const reader = document.querySelector('[data-project-reader]');
   const contact = document.querySelector('#contact');
   const sections = [...main.querySelectorAll(':scope > .section'), ...(contact ? [contact] : [])];
   const particles = [...stream.children];
@@ -86,6 +87,7 @@ export function initWorkCardEnergy() {
   function update() {
     frame = 0;
     if (document.hidden) return;
+    if (reader?.open) { activate(motion.matches ? null : reader, false, true); return; }
     const header = document.querySelector('.site-header').getBoundingClientRect().height;
     const focus = Math.max(header + 100, innerHeight * .34);
     const atEnd = contact && contact.getBoundingClientRect().top < innerHeight && scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
@@ -141,6 +143,7 @@ export function initWorkCardEnergy() {
   window.addEventListener('resize', () => { touchCard = null; clearTimeout(touchTimer); clear(); queue(); }, { passive: true });
   [motion, pointer].forEach(query => query.addEventListener('change', () => { cursor.present = false; touchCard = null; clearTimeout(touchTimer); clear(); queue(); }));
   document.addEventListener('portfolio:hero-motion', queue);
+  document.addEventListener('portfolio:reader', queue);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { cursor.present = false; touchCard = null; clearTimeout(touchTimer); clear(); main.removeAttribute('data-pointer-energy'); }
     else queue();

@@ -6,7 +6,9 @@ export function createDiagramExplorer(slide) {
   const all = selector => [...slide.querySelectorAll(selector)];
   const one = selector => slide.querySelector(selector);
   const signal = one('[data-explore-signal]');
-  const accent = '#b9e4c9';
+  const palette = getComputedStyle(document.documentElement);
+  const color = token => palette.getPropertyValue(token).trim();
+  const accent = color('--accent');
   let context;
   let cue;
 
@@ -21,7 +23,7 @@ export function createDiagramExplorer(slide) {
     context = gsap.context(() => {
       let path;
       let destination;
-      const illuminate = targets => gsap.set(targets, { stroke: accent, fill: '#29453f' });
+      const illuminate = targets => gsap.set(targets, { stroke: accent, fill: color('--feature-active-fill') });
       if (slide.dataset.project === 'value-prediction') {
         const stages = all('.pipeline-stage');
         const predictor = one('.pipeline-predictor');
@@ -93,7 +95,7 @@ export function createDiagramExplorer(slide) {
           gsap.set(one('[data-vehicle-correction]'), { attr: { d: `M${start.x} ${start.y}L${end.x} ${end.y}` }, opacity: 1 });
         }
         destination = one('[data-vehicle-halo]');
-        gsap.set(destination, { stroke: accent, fill: '#b9e4c92b' });
+        gsap.set(destination, { stroke: accent, fill: color('--pale') });
         if (step === 2) {
           if (animate) {
             cue = gsap.timeline({ defaults: { ease: 'none' } })

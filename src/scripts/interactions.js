@@ -2,22 +2,19 @@ import Lenis from 'lenis';
 import { initFeaturedProjects } from './featured-projects';
 import { initMagneticActions } from './magnetic-actions';
 import { initWorkCardEnergy } from './work-card-energy';
-import { initScrollCurrent } from './scroll-current';
+import { initNavigationDock } from './navigation-dock';
+import { initTheme } from './theme';
+import { initProjectReader } from './project-reader';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const menu = document.querySelector('.menu');
-const nav = document.querySelector('.links');
-const dialog = document.querySelector('dialog');
+const dialog = document.querySelector('.image-viewer');
 let lenis;
 let zoomTrigger;
+const projectReader = initProjectReader({ lock: () => lenis?.stop(), unlock: () => lenis?.start() });
 
-function closeMenu() {
-  menu?.setAttribute('aria-expanded', 'false');
-  nav?.classList.remove('open');
-}
 function refreshLayout() {
   lenis?.resize();
   ScrollTrigger.refresh();
@@ -64,6 +61,7 @@ function setDisclosure(details, open, { immediate = false, focus = false, update
   }
 }
 function revealHash(immediate = false) {
+  if (projectReader.handleHash(immediate)) return;
   const hash = window.location.hash.slice(1);
   if (!hash) return;
   let id;
@@ -154,12 +152,6 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (target.closest('.close-dialog')) { dialog?.close(); return; }
-  if (target.closest('.menu')) {
-    const open = menu.getAttribute('aria-expanded') !== 'true';
-    menu.setAttribute('aria-expanded', String(open));
-    nav?.classList.toggle('open', open);
-    return;
-  }
   const close = target.closest('[data-close-disclosure]');
   if (close) { setDisclosure(close.closest('details'), false, { focus: true, immediate: event.detail === 0 }); return; }
   const summary = target.closest('summary');
@@ -172,7 +164,6 @@ document.addEventListener('click', (event) => {
   }
   const anchor = target.closest('a[href]');
   if (!anchor) return;
-  if (anchor.closest('.links')) closeMenu();
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0 || anchor.target === '_blank') return;
   const url = new URL(anchor.href, window.location.href);
   if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || !url.hash) return;
@@ -188,24 +179,10 @@ document.addEventListener('click', (event) => {
 });
 dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
 dialog?.addEventListener('close', () => {
-  lenis?.start();
+  if (!document.querySelector('[data-project-reader][open]')) lenis?.start();
   zoomTrigger?.focus({ preventScroll: true });
 });
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menu?.getAttribute('aria-expanded') === 'true') { closeMenu(); menu.focus(); }
-});
 window.addEventListener('hashchange', () => revealHash());
-
-const navigationObserver = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    document.querySelectorAll('[data-nav-section]').forEach(anchor => {
-      if (anchor.dataset.navSection === entry.target.id) anchor.setAttribute('aria-current', 'location');
-      else anchor.removeAttribute('aria-current');
-    });
-  }
-}, { rootMargin: '-18% 0px -62% 0px' });
-document.querySelectorAll('#experience, #projects, #about').forEach(section => navigationObserver.observe(section));
 
 const media = gsap.matchMedia();
 media.add({ desktop: '(min-width: 801px) and (pointer: fine)', reduce: '(prefers-reduced-motion: reduce)', all: '(min-width: 0px)' }, context => {
@@ -213,6 +190,7 @@ media.add({ desktop: '(min-width: 801px) and (pointer: fine)', reduce: '(prefers
   let tick;
   if (desktop && !reduce) {
     lenis = new Lenis({ duration: 0.9, smoothWheel: true, syncTouch: false, anchors: false });
+    if (document.querySelector('dialog[open]')) lenis.stop();
     lenis.on('scroll', ScrollTrigger.update);
     tick = time => lenis?.raf(time * 1000);
     gsap.ticker.add(tick);
@@ -238,8 +216,9 @@ window.addEventListener('load', () => {
   if (window.location.hash) revealHash(true);
 }, { once: true });
 
+initTheme();
 initFeaturedProjects();
 initMagneticActions();
 initWorkCardEnergy();
 
-initScrollCurrent();
+initNavigationDock();

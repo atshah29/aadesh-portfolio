@@ -1,6 +1,6 @@
 # Third-party notices
 
-## React Bits SpotlightCard, ElectricBorder, and Particles
+## React Bits SpotlightCard, ElectricBorder, Particles, and Threads
 
 Source: https://github.com/DavidHDev/react-bits/tree/main/src/content/Components/SpotlightCard
 
@@ -8,9 +8,11 @@ ElectricBorder source (canvas version): https://github.com/DavidHDev/react-bits/
 
 Particles source: https://github.com/DavidHDev/react-bits/tree/4dc7b5b7772e1217c8fb8d2a7aa074302180e5b4/src/content/Backgrounds/Particles
 
+Threads source: https://github.com/DavidHDev/react-bits/blob/main/src/content/Backgrounds/Threads/Threads.jsx (retrieved November 19, 2026)
+
 Included as part of Aadesh Shah’s portfolio application.
 
-Local adaptations: SpotlightCard responds to changes in reduced-motion preferences without reloading. ElectricBorder marks successful canvas initialization for a CSS fallback, uses layout dimensions for rotated cards, uses display-synchronized rendering with a bounded cache of exact noise hashes and a 750,000-pixel / 2,200-perimeter-sample limit, and pauses inactive, hidden, or offscreen rendering; a portfolio adapter limits it to one powered work card, stops it for reduced motion, and preserves the card’s native controls. Particles uses display-synchronized rendering, responds to live reduced-motion changes, and marks initialization for inspection. The hero uses 48–96 square particles with no connecting lines or click bursts.
+Local adaptations: SpotlightCard responds to changes in reduced-motion preferences without reloading. ElectricBorder marks successful canvas initialization for a CSS fallback, uses layout dimensions for rotated cards, uses display-synchronized rendering with a bounded cache of exact noise hashes and a 750,000-pixel / 2,200-perimeter-sample limit, and pauses inactive, hidden, or offscreen rendering; a portfolio adapter limits it to one powered work card, stops it for reduced motion, and preserves the card’s native controls. Particles uses display-synchronized rendering, responds to live reduced-motion changes, and marks initialization for inspection. The hero now adapts Threads’ gradient-noise contours to antialiased Canvas 2D paths instead of WebGL passes, with a shared GSAP ticker, a 900,000-pixel canvas limit, 24–36 lines and at most 128 contour samples, live theme and reduced-motion support, touch interaction, offscreen and modal suspension, and a static vector fallback.
 
 MIT + Commons Clause License Condition v1.0
 

@@ -1,0 +1,10 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+---
+<dialog class="project-reader" data-project-reader data-energy-card aria-label="Project details" data-lenis-prevent>
+  <div class="reader-toolbar">
+    <span class="reader-position" data-reader-position>Selected work</span>
+    <div class="reader-actions"><ThemeToggle /><button type="button" class="reader-close" data-reader-close><span>Close</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>
+  </div>
+  <div class="reader-content" data-reader-content></div>
+</dialog>
