@@ -8,7 +8,8 @@ const items = [
 ];
 ---
 <nav class="navigation-dock" aria-label="Main navigation" data-dock>
-  <div class="dock-items">
+  <button type="button" class="dock-menu" data-dock-menu aria-controls="dock-sections" aria-expanded="true" hidden><span data-dock-label>Navigation</span><span class="dock-menu-hint">Menu</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
+  <div class="dock-items" id="dock-sections">
     <span class="dock-selection" aria-hidden="true" data-dock-selection></span>
     {items.map(item => <a class="dock-link" href={`/#${item.id}`} data-nav-section={item.id}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d={item.path} /></svg>

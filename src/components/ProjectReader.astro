@@ -3,8 +3,17 @@ import ThemeToggle from './ThemeToggle.astro';
 ---
 <dialog class="project-reader" data-project-reader data-energy-card aria-label="Project details" data-lenis-prevent>
   <div class="reader-toolbar">
-    <span class="reader-position" data-reader-position>Selected work</span>
+    <div class="reader-project-nav" aria-label="Browse projects">
+      <button type="button" class="reader-arrow" data-reader-direction="-1" aria-label="Previous project" title="Previous project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg></button>
+      <span class="reader-position" data-reader-position aria-live="polite" aria-atomic="true">Selected work</span>
+      <button type="button" class="reader-arrow" data-reader-direction="1" aria-label="Next project" title="Next project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg></button>
+    </div>
     <div class="reader-actions"><ThemeToggle /><button type="button" class="reader-close" data-reader-close><span>Close</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>
+    <label class="reader-section-picker"><span class="sr-only">Jump to project section</span><select data-reader-sections></select></label>
   </div>
-  <div class="reader-content" data-reader-content></div>
+  <div class="reader-layout">
+    <div class="reader-content" data-reader-content></div>
+    <nav class="reader-outline" aria-label="Project sections"><span class="reader-outline-label">On this project</span><div data-reader-outline></div></nav>
+  </div>
+  <span class="sr-only" data-reader-announcement role="status"></span>
 </dialog>
