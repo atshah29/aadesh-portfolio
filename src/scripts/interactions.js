@@ -5,6 +5,7 @@ import { initWorkCardEnergy } from './work-card-energy';
 import { initNavigationDock } from './navigation-dock';
 import { initTheme } from './theme';
 import { initProjectReader } from './project-reader';
+import { initJobTrace } from './job-trace';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -222,3 +223,4 @@ initMagneticActions();
 initWorkCardEnergy();
 
 initNavigationDock();
+initJobTrace();

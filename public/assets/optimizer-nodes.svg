@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 80">
+  <!-- Each symbol shares the same footprint and inherits the active trace color. -->
+  <symbol id="browser" viewBox="0 0 96 80">
+    <g stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="currentColor" fill-opacity=".12" d="m12 57 37-16 36 16-37 17Z"/>
+      <path fill="var(--node-side)" d="M19 49V15l6-3 52 19v35l-6 3Z"/>
+      <path fill="var(--node-face)" d="M19 49V15l52 19v35Z"/>
+      <path fill="none" d="M19 23l52 19m0-8 6-3M25 21l.1 0m4 1.5h.1m4 1.5h.1"/>
+      <path fill="none" stroke-width="2" d="m35 36 7 8-7 3m11 5 11 4"/>
+    </g>
+  </symbol>
+  <symbol id="api" viewBox="0 0 96 80">
+    <g stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="var(--node-side)" d="M15 38l33-15 33 15v15L48 69 15 53Z"/>
+      <path fill="var(--node-face)" d="m15 38 33 16 33-16-33-15Z"/>
+      <path fill="none" d="M48 54v15M22 49l12 6m33-1 .1-.05m5-2.5 .1-.05"/>
+      <path fill="var(--node-side)" d="M15 23 48 8l33 15v14L48 53 15 37Z"/>
+      <path fill="var(--node-face)" d="m15 23 33 16 33-16L48 8Z"/>
+      <path fill="none" d="M48 39v14M22 34l12 6m33-1 .1-.05m5-2.5 .1-.05M36 22l13-6m-6-1 6 1-1 3m12 6-13 6m6 1-6-1 1-3"/>
+    </g>
+  </symbol>
+  <symbol id="queue" viewBox="0 0 96 80">
+    <g stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+      <path fill="var(--node-side)" d="M21 20h54v37c0 15-54 15-54 0Z"/>
+      <path fill="currentColor" fill-opacity=".11" stroke="none" d="M31 26q8 5 21 3v39q-13 1-21-3Z"/>
+      <ellipse cx="48" cy="20" rx="27" ry="11" fill="var(--node-face)"/>
+      <ellipse cx="48" cy="20" rx="16" ry="6" fill="none" opacity=".55"/>
+      <path fill="none" d="M21 32c0 15 54 15 54 0M21 44c0 15 54 15 54 0"/>
+      <path stroke-width="3" stroke-linecap="round" d="M64 35h.1m0 12h.1m0 12h.1"/>
+    </g>
+  </symbol>
+  <symbol id="worker" viewBox="0 0 96 80">
+    <g stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="none" d="m11 42 7 3m0-7-7-3m7-4-7-3m14-3-6-3m13 0-6-3m13 0-6-3m45 29 7-3m-7-4 7-3m-7-4 7-3m-14-3 6-3m-13 0 6-3m-13 0 6-3M25 57l-6 3m13 0-6 3m13 0-6 3m38-9 6 3m-13 0 6 3m-13 0 6 3"/>
+      <path fill="var(--node-side)" d="m16 34 32-16 32 16v16L48 66 16 50Z"/>
+      <path fill="var(--node-face)" d="m16 34 32 16 32-16-32-16Z"/>
+      <path fill="var(--node-side)" d="M27 28 48 17l21 11v7L48 46 27 35Z"/>
+      <path fill="var(--node-face)" d="m27 28 21 11 21-11-21-11Z"/>
+      <path fill="currentColor" fill-opacity=".25" d="m38 28 10-5 10 5-10 5Z"/>
+      <path d="M48 50v16m0-27v7m-28-4 23 12m10 0 22-11"/>
+    </g>
+  </symbol>
+  <symbol id="pipeline" viewBox="0 0 96 80">
+    <g stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="var(--node-side)" d="M38 8 77 23v41L38 48Z"/>
+      <path fill="var(--node-face)" d="m29 12 39 15v41L29 52Z"/>
+      <path fill="var(--node-side)" d="m20 16 39 15v41L20 56Z"/>
+      <path fill="none" stroke-width="2" d="m33 35-6 4 6 8m13-7 6 9-6 3m-4-17-5 18"/>
+    </g>
+  </symbol>
+  <symbol id="sandbox" viewBox="0 0 96 80">
+    <g stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="var(--node-side)" d="M14 27 55 9l27 13v31L41 72 14 58Z"/>
+      <path fill="var(--node-face)" d="m14 27 27 14 41-19L55 9Z"/>
+      <path fill="none" d="M41 72V41M21 24l27 14M29 20l27 14M37 17l27 13M45 13l27 13M48 44v19m7-22v19m7-22v19m7-22v19m7-22v19M19 35v20l17 9V44Zm8 4v20"/>
+    </g>
+  </symbol>
+</svg>

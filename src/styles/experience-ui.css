@@ -27,7 +27,8 @@ html { scroll-padding-bottom: 112px; scrollbar-gutter: stable; }
 body.reader-open { position: fixed; width: 100%; overflow: hidden; }
 .reader-open .navigation-dock { visibility: hidden; }
 .project-reader { width: min(1100px, calc(100% - 64px)); max-width: none; height: 92dvh; max-height: none; padding: 0; margin: 4dvh auto; overflow: auto; overscroll-behavior: contain; scroll-padding-top: calc(var(--reader-toolbar-height, 68px) + 24px); border: 1px solid var(--electric); border-radius: 16px; background: var(--surface); scrollbar-color: var(--diagram-line) var(--surface); box-shadow: 0 24px 90px -20px #0008; }
-.project-reader::backdrop { background: #061612a8; backdrop-filter: blur(5px); }
+/* A solid tint keeps the page quiet without re-blurring it on every electric-border frame. */
+.project-reader::backdrop { background: #061612d1; backdrop-filter: none; }
 .reader-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 8; padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .reader-position { font: 11px/1.5 var(--mono); color: var(--muted); }
 .reader-project-nav { display: flex; align-items: center; gap: 4px; }
