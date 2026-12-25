@@ -5,8 +5,8 @@ title: "Hybrid SVP + VTAGE Value Predictor"
 cardTitle: "Hybrid Value Predictor"
 category: "Computer architecture"
 summary: "Designed and integrated a hybrid value predictor into an out-of-order C++ RISC-V simulator, letting dependent instructions execute early."
-description: "Placed 2nd out of 60 teams in a graduate-level competition with a hybrid value predictor delivering approximately 24% higher IPC within a 32 KB budget."
-role: "Predictor architecture, design, implementation, and evaluation"
+description: "I designed a 32 KB hybrid predictor for an out-of-order RISC-V simulator. It increased instructions per cycle by about 24% and placed 2nd out of 60 teams."
+role: "Predictor design · Pipeline integration · Evaluation"
 context: "Graduate architecture project · Jan–Apr 2026"
 technology: "C++ · RISC-V · SVP · VTAGE"
 tags: ["C++", "RISC-V", "SVP + VTAGE", "Simulation"]
@@ -27,82 +27,80 @@ links:
 
 ## Competition outcome
 
-Our project placed **2nd out of 60 teams** in a graduate-level value-prediction competition, with additional recognition for exploring a novel approach. Across **15 benchmarks**, our hybrid predictor raised harmonic-mean instructions per cycle (IPC) from 1.66 without value prediction to **2.054**, a gain of about **24%** within a **32 KB budget**.
+Our two-person team placed **2nd out of 60 teams** in a graduate competition and earned additional recognition for a novel approach. Across **15 benchmarks**, our predictor raised harmonic-mean instructions per cycle (IPC) from 1.66 without prediction to **2.054**.
 
 ## My contribution
 
-In this two-person project, I designed the hybrid predictor, implemented its integration across the simulator pipeline, and conducted the experiments that guided provider selection, confidence training, and storage allocation.
+I designed and implemented the hybrid predictor, integrated it into the C++ RISC-V simulator, and ran the experiments that guided predictor selection, confidence training, and storage allocation.
 
 ## Value prediction
 
-A dependent instruction normally waits for its producer to compute a value. A confident value prediction can make that value available earlier, allowing dependent instructions to execute sooner.
+A confident prediction lets an instruction use a value while another instruction is still computing it.
 
-The design combines a stride value predictor (SVP), which learns regular changes in an instruction’s results, with VTAGE, a tagged history-based value predictor that learns patterns associated with control-flow context. A value-prediction queue (VPQ) tracks in-flight predictions for training and recovery.
+The stride value predictor (SVP) learns regular changes in a result. VTAGE uses branch history to predict results that depend on the path through the program.
 
 ## Architecture
 
-<figure><button class="figure-button" data-zoom aria-label="Enlarge: Hybrid SVP and VTAGE value predictor architecture"><img src="/assets/value-predictor-architecture.webp" alt="Instruction addresses and branch history feed stride and VTAGE tables; a 256-entry prediction queue connects prediction selection with retirement training and correction" loading="lazy" width="1844" height="853"></button><figcaption>Hybrid predictor architecture: stride and tagged-history prediction, in-flight bookkeeping, provider selection, and retirement training. Fully confident VTAGE takes priority over SVP. Select image to enlarge.</figcaption></figure>
+<figure><button class="figure-button" data-zoom aria-label="Enlarge: Hybrid SVP and VTAGE value predictor architecture"><img src="/assets/value-predictor-architecture.webp" alt="Instruction addresses and branch history feed stride and VTAGE tables; a 256-entry prediction queue connects prediction selection with retirement training and correction" loading="lazy" width="1844" height="853"></button><figcaption>The value-prediction queue (VPQ) tracks in-flight predictions for training and recovery. Select image to enlarge.</figcaption></figure>
 
-SVP predicts regular value changes using the retired value, stride, and number of in-flight instances of an instruction. VTAGE searches tables with different history lengths to distinguish value patterns arising in different control-flow contexts. The history register records conditional-branch outcomes, excluding unconditional branches and other instructions.
+SVP combines the last retired value, the stride, and the number of in-flight instances of the instruction. VTAGE looks up tagged entries across tables with different history lengths. Only conditional branches contribute to that history.
 
 ## Pipeline integration
 
-I integrated value prediction into an existing RISC-V out-of-order simulator, connecting prediction, early operand availability, result validation, committed training, and recovery. Explore the complete instruction path below, including both rename sub-stages and the existing front end and scheduler.
+Follow an instruction through the pipeline to see where the simulator predicts a result, makes it available, and checks it.
 
 <div class="stepper"><div class="mini-label" style="margin-bottom:15px">Full pipeline and recovery</div><div class="step-tabs pipeline-tabs" role="group" aria-label="Instruction stages and recovery"><button data-step="0" aria-pressed="false" aria-controls="pipeline-detail">1. Fetch</button><button data-step="1" aria-pressed="false" aria-controls="pipeline-detail">2. Decode</button><button data-step="2" aria-pressed="false" aria-controls="pipeline-detail">3. Rename 1</button><button data-step="3" aria-pressed="true" aria-controls="pipeline-detail">4. Rename 2</button><button data-step="4" aria-pressed="false" aria-controls="pipeline-detail">5. Dispatch</button><button data-step="5" aria-pressed="false" aria-controls="pipeline-detail">6. Schedule</button><button data-step="6" aria-pressed="false" aria-controls="pipeline-detail">7. Register read</button><button data-step="7" aria-pressed="false" aria-controls="pipeline-detail">8. Execute</button><button data-step="8" aria-pressed="false" aria-controls="pipeline-detail">9. Writeback</button><button data-step="9" aria-pressed="false" aria-controls="pipeline-detail">10. Retire</button><button data-step="10" aria-pressed="false" aria-controls="pipeline-detail">Recovery</button></div><div id="pipeline-detail" aria-live="polite"><h3 id="step-title">Rename 2: predict and checkpoint</h3><p id="step-body">I integrated stride and tagged-history lookup with register renaming, provider selection, and in-flight prediction tracking. Branch checkpoints capture speculative history and the prediction-queue position so later recovery can undo wrong-path work.</p></div></div>
 
-The implementation also extends shared instruction metadata and register-management state to carry predictions, checkpoint positions, and misprediction flags across stages. The value-prediction queue connects speculative execution with retirement-time training, while recovery must keep that queue, register readiness, stride instance counts, and branch history consistent.
+I extended instruction and register state to track predictions, checkpoints, and mispredictions. Recovery must restore register readiness, the VPQ, stride counts, and branch history together.
 
 ## Predictor design changes
 
-Building on stride prediction and tagged-history research, I introduced three changes to how the two predictors cooperate:
+I made three changes to help the predictors share a 32 KB budget.
 
-- **VTAGE priority at full confidence:** A fully confident history-based prediction takes priority over SVP. Until VTAGE reaches that confidence, a confident stride prediction can supply the result. This keeps both simple stride patterns and context-dependent patterns useful.
-- **SVP alternate as an allocation veto:** I carried the stride prediction alongside the VTAGE provider. When that alternate is correct, it blocks redundant VTAGE allocation, reserving history-table capacity for patterns that SVP cannot already predict.
-- **Protection against SVP aliasing:** When a fully confident VTAGE provider correctly predicts an instruction, I prevent that instruction from replacing a different SVP entry at the same index. This protects established stride patterns from unnecessary eviction.
-
-These changes were evaluated alongside instruction-aware confidence training, allocation throttling, conditional-branch-only history, and predictor sizing.
+- **Prediction priority.** Fully confident VTAGE predictions take priority. Otherwise, a confident stride prediction can supply the result.
+- **Allocation veto.** I kept SVP’s alternate prediction alongside VTAGE’s. A correct alternate blocks a new VTAGE allocation, saving space for patterns that need branch history.
+- **Collision protection.** When a fully confident VTAGE prediction is correct, I prevent that instruction from evicting another instruction’s stride entry at the same index.
 
 ## Confidence and table management
 
 ### Train by instruction type
 
-Loads and floating-point operations train confidence more readily than generic arithmetic and logic (ALU) operations. After a correct prediction, the stochastic gates for increasing confidence are one-in-two for loads/FP and one-in-eight for generic ALU operations. These probabilistic updates make the confidence counter a trust signal rather than a count of consecutive correct predictions.
+After a correct VTAGE prediction, the chance of increasing confidence is 1 in 2 for loads and floating-point operations and 1 in 8 for arithmetic and logic (ALU) operations.
 
-An incorrect ALU prediction resets confidence, while memory and floating-point predictions receive a smaller penalty. This allows recurring patterns to regain confidence without treating every instruction class identically.
+A wrong ALU prediction resets confidence. Loads and floating-point operations take a smaller penalty so recurring patterns can regain confidence sooner.
 
 ### Allocate where context helps
 
-A correct SVP alternate can block redundant VTAGE allocation. VTAGE usefulness tracks whether its provider adds value compared with the alternate, preserving entries that contribute distinct predictions.
+Each VTAGE entry has a usefulness counter that rewards correct predictions the alternate missed. A global counter tracks allocation pressure and periodically ages these scores so new patterns can replace stale ones.
 
-ALU allocation is throttled to one-in-sixteen, while loads and floating-point operations receive priority. Allocation pressure ages usefulness bits through a global counter so stale entries can be replaced.
+I limited ALU allocation to a 1 in 16 chance, giving loads and floating-point operations priority.
 
 ### Retain a 256-entry queue
 
-Increasing VPQ capacity from 256 to 300 entries produced minimal IPC gains. I retained 256 entries to reserve capacity for VTAGE within the 32 KB budget.
+Expanding the VPQ from 256 to 300 entries barely improved IPC. Keeping 256 left more of the 32 KB budget for VTAGE.
 
 ## Performance and storage
 
 <div class="metrics"><div class="metric"><strong>≈24%</strong><span>higher harmonic-mean IPC</span></div><div class="metric"><strong>2.054</strong><span>final harmonic-mean IPC</span></div><div class="metric"><strong>31.97 KB</strong><span>storage · 32 KB budget</span></div></div>
 
-<figure class="bar-chart" aria-label="Harmonic-mean IPC: baseline without value prediction 1.66; final hybrid 2.054. Bars start at zero."><div class="eyebrow">Harmonic-mean instructions per cycle · bars start at zero</div><div class="bar-row">Baseline (without value prediction)<div style="width:75.45%">1.660</div></div><div class="bar-row">Final SVP + VTAGE<div style="width:93.36%">2.054</div></div><figcaption>The hybrid achieved 2.054 harmonic-mean IPC versus 1.66 without value prediction, an approximately 24% improvement.</figcaption></figure>
+<figure class="bar-chart" aria-label="Harmonic-mean IPC: baseline without value prediction 1.66; final hybrid 2.054. Bars start at zero."><div class="eyebrow">Harmonic-mean instructions per cycle · bars start at zero</div><div class="bar-row">Baseline (without value prediction)<div style="width:75.45%">1.660</div></div><div class="bar-row">Final SVP + VTAGE<div style="width:93.36%">2.054</div></div><figcaption>Harmonic mean across all 15 benchmarks.</figcaption></figure>
 
-Compared with the stride-only predictor, harmonic-mean IPC increased from 2.02 to 2.054, approximately 1.7%.
+The stride-only predictor reached 2.02 harmonic-mean IPC. The hybrid improved on that by about **1.7%**.
 
 ### Benchmark examples
 
-The benchmark examples are from the <a href="https://www.spec.org/cpu2006/CINT2006/" target="_blank" rel="noopener noreferrer">SPEC CPU2006 integer benchmark suite</a>:
+Two workloads from the <a href="https://www.spec.org/cpu2006/CINT2006/" target="_blank" rel="noopener noreferrer">SPEC CPU2006 integer benchmark suite</a> show how the gains varied.
 
-- <a href="https://www.spec.org/cpu2006/Docs/400.perlbench.html" target="_blank" rel="noopener noreferrer">400.perlbench</a>, a Perl interpreter workload, increased from 5.01 to 5.63 IPC, approximately 12.4%.
-- <a href="https://www.spec.org/cpu2006/Docs/429.mcf.html" target="_blank" rel="noopener noreferrer">429.mcf</a>, a vehicle-scheduling workload based on minimum-cost network flow, increased from 0.82 to 1.67 IPC, approximately 104%.
+- <a href="https://www.spec.org/cpu2006/Docs/400.perlbench.html" target="_blank" rel="noopener noreferrer">400.perlbench</a> (Perl interpreter) rose from 5.01 to 5.63 IPC (+12.4%).
+- <a href="https://www.spec.org/cpu2006/Docs/429.mcf.html" target="_blank" rel="noopener noreferrer">429.mcf</a> (vehicle scheduling) rose from 0.82 to 1.67 IPC (+104%).
 
 ### Final configuration
 
-- **SVP:** 1,024 entries, 10-bit tags, and a confidence ceiling of 47.
-- **VTAGE:** five tables with 256 entries each, 11-bit tags, conditional-branch histories spanning 3 to 54, and a confidence ceiling of 63.
-- **VPQ:** 256 in-flight prediction entries.
-- **Storage:** 31.97 KB total within a 32 KB budget.
+- **SVP** uses 1,024 entries, 10-bit tags, and a confidence ceiling of 47.
+- **VTAGE** uses five 256-entry tables, 11-bit tags, histories of 3 to 54 conditional branches, and a confidence ceiling of 63.
+- **VPQ** holds 256 in-flight predictions.
+- **Total storage** is 31.97 KB of the 32 KB budget.
 
 ## Design tradeoff
 
-Predicting a value can let dependent instructions run sooner, but an incorrect prediction forces the processor to discard speculative work and recover. I tuned when predictions were trusted and which predictor supplied them so the time saved by correct predictions outweighed the cost of recovery.
+Every wrong prediction forces the simulator to discard younger speculative work. I tuned the confidence thresholds to balance that recovery cost against the time saved by starting dependent instructions early.

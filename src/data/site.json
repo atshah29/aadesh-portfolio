@@ -10,48 +10,47 @@
   "linkedin": "https://linkedin.com/in/aadesh-shah1",
   "resume": "/resume.pdf?v=af7b1008f450",
   "about": [
-    "I enjoy understanding how systems work and making them more useful, efficient, and reliable. I’m especially interested in agentic AI and LLM applications, backend systems, cloud infrastructure, and systems design. My work also spans compiler tooling, computer architecture, performance optimization, and efficient machine learning.",
-    "I’m open to a broad range of software engineering roles, especially work that involves solving practical problems and learning unfamiliar technologies."
+    "I like figuring out what makes software faster and more reliable, from how a processor schedules instructions to how an AI agent checks a change.",
+    "I’m open to software engineering roles, especially in backend systems, cloud infrastructure, applied AI, and performance engineering."
   ],
   "experience": [
     {
       "company": "Amazon Web Services",
       "dates": "Sep · Nov 2026",
       "role": "Software Development Engineer Intern",
-      "summary": "Built an end-to-end agentic app that turns plain-language requests into coordinated, validated edits across 80+ interconnected input files for data center planning simulations.",
-      "highlight": "Agentic simulation setup: hours → minutes",
-      "detailSummary": "Routine changes went from hours to minutes. Complex changes that once took days now take about 30 minutes, helping the team compare fulfillment plans against customer demand.",
+      "summary": "Built an agentic app that turns plain-language requests into coordinated edits across 80+ linked files for data center planning simulations.",
+      "highlight": "Routine setup fell from hours to minutes",
+      "detailSummary": "Complex changes dropped from days to about 30 minutes, helping the team compare how different plans would meet customer demand.",
       "contributions": [
-        "Built a Strands agent on Amazon Bedrock AgentCore Runtime, along with a web interface and CLI. The agent validates edits with Pydantic and asks for approval before generating simulation inputs in the background and saving them to S3.",
-        "Built a scheduled Amazon ECS task on AWS Fargate that generates schemas, field specifications, and a dependency graph across 80+ JSON files so the agent can coordinate related edits.",
-        "Implemented CI/CD and built an evaluation framework with 30 regression tests covering agent accuracy, latency, and tool use.",
-        "Saved plans in S3 by plan ID and IAM-verified user ID so users could resume their edits across sessions.",
-        "Cached frequently used JSON and JSONL files as Parquet for faster queries with DuckDB.",
-        "Traced about $12K in S3 charges to incomplete multipart uploads and automated cleanup for a projected $800 in monthly savings."
+        "Built a Strands agent on Amazon Bedrock AgentCore Runtime, a web UI, and a CLI. Pydantic checks proposed edits. After user approval, the agent generates simulation inputs in the background and saves them to S3.",
+        "Built a scheduled ECS task on Fargate that generates field schemas and a dependency graph across JSON files so the agent can coordinate edits.",
+        "Stored plans in S3 by plan ID and IAM-verified user ID so users could resume edits.",
+        "Cached frequently read JSON and JSONL data as Parquet for faster DuckDB queries.",
+        "Set up CI/CD and built an evaluation framework with 30 regression tests for agent accuracy, latency, and tool use.",
+        "Traced about $12K in S3 charges to incomplete multipart uploads. Automated cleanup is projected to save $800 a month."
       ]
     },
     {
       "company": "Tanium",
       "dates": "Jun · Aug 2026",
       "role": "Software Engineering Intern",
-      "summary": "Developed backend services and monitoring for an internal vulnerability-scanning system covering container images used in Tanium’s cloud environment.",
-      "highlight": "Lambda failure rate: 30% → 1%",
+      "summary": "Built a Go service that filtered out unsupported Docker images (≈40% of submissions) before vulnerability scans ran on AWS Lambda.",
+      "highlight": "Lambda failure rate fell from 30% to 1%",
       "contributions": [
-        "Built a Go pre-scan filtering service for the internal vulnerability scanner API, identifying approximately 40% of incoming Docker images as unprocessable before downstream scanning and reducing Lambda failure rates from 30% to 1%.",
-        "Built a Python service aggregating vulnerability scan results across 40 production targets, integrating CloudWatch and Slack APIs to surface critical failures.",
-        "Implemented automated failure detection and Grafana alerting across 10 production security services, resolving IAM barriers to cross-region monitoring."
+        "Built a Python service to aggregate scan results across 40 production targets and flag critical failures through CloudWatch and Slack.",
+        "Resolved cross-region IAM issues and set up Grafana alerts for 10 production security services."
       ]
     },
     {
       "company": "Columbus McKinnon",
       "dates": "Jun · Aug 2025",
       "role": "R&D Embedded Software Intern",
-      "summary": "Led C/C++ development of a radio control prototype for 5+ product lines and refined it with customer feedback.",
+      "summary": "Led C/C++ development of a radio controller on FreeRTOS and refined it with customer feedback.",
       "highlight": "Radio control prototype for 5+ product lines",
       "contributions": [
-        "Built multithreaded FreeRTOS applications on NXP i.MX RT1050 microcontrollers, tuning task scheduling and hardware responsiveness under real-time constraints.",
-        "Developed validation frameworks for RF-based CAN communications to check fault handling and protocol behavior across hardware configurations.",
-        "Evaluated Qt, Crank Storyboard, and Segger GUI frameworks through documentation review, performance benchmarking, and vendor collaboration to inform platform selection across 5+ product lines."
+        "Tuned scheduling for concurrent FreeRTOS tasks on the NXP i.MX RT1050 to keep controls responsive.",
+        "Built tests for CAN communication over radio, covering protocol behavior and fault handling across hardware configurations.",
+        "Worked with vendors and benchmarked three UI frameworks for the controller, comparing Qt, Crank Storyboard, and SEGGER GUI."
       ]
     }
   ],
@@ -59,7 +58,7 @@
     "role": "NC State · Applied ML Research Assistant · Aug 2024 to present",
     "venue": "Co-author · Electronics, 2026",
     "title": "BCough: Design and Evaluation of a Bone-Conduction-Embedded AI Platform for On-Device Cough Detection",
-    "description": "Developed and evaluated PyTorch CNNs for on-device cough detection, reduced model weight storage by approximately 75% through quantization, and wrote C audio preprocessing.",
+    "description": "Our cough detector used about 20 µJ per inference on the MAX78000. We tested how well it worked on new wearers by holding out each of five participants in turn.",
     "url": "https://doi.org/10.3390/electronics15091912",
     "caseStudy": "/projects/bcough/"
   },
@@ -68,17 +67,17 @@
       "name": "Stock Trading Application",
       "technologies": "C++ · MySQL · Python",
       "mlTools": "PyTorch · Hugging Face Transformers",
-      "description": "Across 100 simulated accounts, four workers processed 3.7× as many orders per second as one. I fine-tuned FinBERT to classify sentiment in stock market posts, reaching 85% validation accuracy.",
+      "description": "Across 100 simulated accounts, four workers processed 3.7× as many orders per second as one. I fine-tuned FinBERT to classify sentiment in stock posts with 85% validation accuracy.",
       "details": [
         {
           "title": "Order execution",
-          "text": "Each account has a first-in, first-out queue. Workers can trade for different accounts in parallel while MySQL transactions keep balances and holdings consistent. Across six runs of 2,000 orders, median throughput rose from 1,145 to 4,286 orders per second.",
+          "text": "A FIFO queue keeps each account’s orders in sequence. Workers process different accounts in parallel, and MySQL transactions protect balances and holdings. Across six runs of 2,000 orders per configuration, median throughput rose from 1,145 to 4,286 orders per second. With one account, throughput barely changed.",
           "link": "Benchmark results",
           "url": "https://github.com/atshah29/TradingApp/blob/main/benchmarks/results.csv"
         },
         {
           "title": "Sentiment analysis",
-          "text": "I replaced FinBERT’s three-class output layer with a binary classifier. Of 6,016 training posts, nearly twice as many were positive as negative. I weighted the loss to give both classes equal influence. My latest run reached 84.55% validation accuracy.",
+          "text": "The 6,016 training examples included stock posts and news from Financial PhraseBank. I replaced FinBERT’s three-class output with a binary classifier and weighted the loss by class. FinBERT had already seen PhraseBank, so I used only stock posts for validation and testing.",
           "link": "Training setup",
           "url": "https://github.com/atshah29/TradingApp/tree/main/training"
         }

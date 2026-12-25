@@ -4,8 +4,8 @@ order: 2
 title: "C++ Optimization Assistant"
 cardTitle: "C++ Optimization Assistant"
 category: "AI-assisted optimization"
-summary: "Built an LLM-assisted C/C++ optimizer that compiles, checks outputs, and benchmarks proposed edits before keeping measured improvements."
-description: "An AI-assisted C/C++ optimization tool that validates source changes and measures their effect on execution time."
+summary: "Used Clang to guide LLM edits to C/C++ code. The optimizer keeps faster versions that pass output checks."
+description: "I built a local C/C++ optimizer that tests LLM rewrites. It cut average runtime by 66.4% across 22 custom benchmarks compared with Clang -O3 on an Apple M4."
 role: "Personal project · Full-stack development"
 context: "Local C/C++ optimization"
 technology: "C++ · Clang · Python · Go · PostgreSQL · FastAPI · React · Docker"
@@ -14,7 +14,7 @@ result: "≈70% average execution-time reduction"
 visual: "optimizer"
 image: "/assets/optimizer.webp"
 imageAlt: "C++ optimizer upload and configuration view beside a validated optimization result"
-benchmarkNote: "22 custom benchmarks · Apple M4 · Clang -O3 baseline. Rounded average; includes unchanged cases."
+benchmarkNote: "22 custom benchmarks · Apple M4 · Clang -O3 baseline. Rounded average includes unchanged cases."
 links:
   [
     {
@@ -26,13 +26,13 @@ links:
 
 ## The problem
 
-An LLM can suggest a convincing rewrite that breaks a test or slows down the program. I built a local workbench that compiles each candidate, checks its outputs, and measures it against the best version so far. Developers get a reviewable diff that preserves their project structure.
+An LLM can suggest a rewrite that silently changes a result or slows down a program. My optimizer checks each proposal against the best version so far and returns a diff the developer can review.
 
-<figure><button class="figure-button" data-zoom aria-label="Enlarge: Optimizer configuration and validated improvement"><img src="/assets/optimizer.webp" alt="Optimizer upload settings beside an accepted change reducing the example workload’s median runtime from 264.64 ms to 7.13 ms" loading="lazy" width="1774" height="887"></button><figcaption>Upload and results views from an example optimization run. The workload’s median runtime fell from 264.64 ms to 7.13 ms, with output checks and final confirmation passing. The benchmark-suite results are summarized below. Select image to enlarge.</figcaption></figure>
+<figure><button class="figure-button" data-zoom aria-label="Enlarge: Optimizer configuration and validated improvement"><img src="/assets/optimizer.webp" alt="Optimizer upload settings beside an accepted change reducing the example workload’s median runtime from 264.64 ms to 7.13 ms" loading="lazy" width="1774" height="887"></button><figcaption>One example run reduced median runtime from 264.64 ms to 7.13 ms and passed the final output checks. Select image to enlarge.</figcaption></figure>
 
 ## Job architecture
 
-I moved job execution out of FastAPI and into a Go service. FastAPI validates uploads and queues jobs in PostgreSQL. React tracks progress while the Go worker runs the Python optimizer.
+I moved job execution out of FastAPI and into a Go service. FastAPI validates uploads and queues jobs in PostgreSQL. React tracks progress while Go runs the Python optimizer.
 
 <figure class="job-trace" data-job-trace="run" aria-label="Interactive example of an optimization job">
   <div class="trace-controls" role="group" aria-label="Choose a job path" hidden>
@@ -55,9 +55,9 @@ I moved job execution out of FastAPI and into a Go service. FastAPI validates up
   </div>
   <figcaption>
     <div class="trace-outcome" aria-live="polite" aria-atomic="true">
-      <p data-trace-result="run"><strong>Report ready</strong>The LLM suggests edits. Python tests them in isolated Docker containers. Go checks for the report and source archive before marking the job complete.</p>
-      <p data-trace-result="cancel" hidden><strong>Cancellation confirmed</strong>FastAPI records the request in PostgreSQL. On its next heartbeat, the Go worker signals Python to stop the running processes and remove the Docker container.</p>
-      <p data-trace-result="lost" hidden><strong>Failed without retry</strong>After 90 seconds without a heartbeat, the next queue check marks the job as failed. I left retries to the user so a crash can’t silently repeat model calls.</p>
+      <p data-trace-result="run"><strong>Report ready</strong>Python tests proposed edits in Docker. Go verifies that the report and source archive exist before marking the job complete.</p>
+      <p data-trace-result="cancel" hidden><strong>Cancellation confirmed</strong>FastAPI records the request in PostgreSQL. On its next heartbeat, Go signals Python to stop the processes and remove the container.</p>
+      <p data-trace-result="lost" hidden><strong>Failed without retry</strong>After 90 seconds without a heartbeat, the next available worker marks the job as failed. Manual retries prevent silent repeat calls to the model.</p>
     </div>
     <button class="trace-replay" type="button" hidden aria-label="Replay job animation" title="Replay job animation"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3v5h5M3.5 8a7 7 0 1 1 .6 5.4"/></svg></button>
   </figcaption>
@@ -65,51 +65,49 @@ I moved job execution out of FastAPI and into a Go service. FastAPI validates up
 
 ### Why one worker by default?
 
-PostgreSQL row locks let Go workers claim jobs without taking the same job twice. A token on each claim prevents a stale worker from overwriting the result. I defaulted to one worker because simultaneous benchmarks compete for CPU time and make small speed differences harder to trust.
+I defaulted to one worker because concurrent benchmarks compete for CPU time and obscure small gains. When several workers run, PostgreSQL row locks prevent duplicate claims and a claim token blocks stale workers from overwriting results.
 
 ## Optimization workflow
 
-<div class="flow"><div><b>01</b><span>Upload a source file or ZIP and define build settings and representative workloads.</span></div><div><b>02</b><span>Compile and validate the original project, then measure baseline performance.</span></div><div><b>03</b><span>Select source context using Clang AST locations and optional profiling, alongside workload timings and recent attempt feedback.</span></div><div><b>04</b><span>Ask the LLM to propose targeted source edits in a structured response.</span></div><div><b>05</b><span>Apply valid exact-match edits to a temporary copy of the current best project.</span></div><div><b>06</b><span>Compile the candidate, check behavior on supplied workloads, and repeatedly compare performance with the current best.</span></div><div><b>07</b><span>Retain accepted improvements and provide rejection feedback to later attempts.</span></div><div><b>08</b><span>Confirm the retained version against the original. Restore the original if confirmation fails, and return the project, diff, and report.</span></div></div>
+<div class="flow"><div><b>01</b><span>Upload a file or ZIP and specify build settings and workloads.</span></div><div><b>02</b><span>Build, validate, and time the original project.</span></div><div><b>03</b><span>Select code using Clang, timings, and optional profiling.</span></div><div><b>04</b><span>Request a structured edit from the LLM.</span></div><div><b>05</b><span>Apply exact matches to a copy of the best version.</span></div><div><b>06</b><span>Compile, check outputs, and compare repeated runs.</span></div><div><b>07</b><span>Keep improvements and feed rejections back to the model.</span></div><div><b>08</b><span>Recheck against the original, then return the project, diff, and report.</span></div></div>
 
 ### Source context and model proposals
 
-libclang provides symbol names and source locations. The context selector includes complete files when they fit, or selects function ranges, nearby declarations, and referenced helpers within an approximately 8 KB source budget. Optional Callgrind output helps prioritize hotspots; later attempts can rotate through other functions.
+I used libclang’s abstract syntax tree (AST) to locate functions and symbols. If a whole file exceeds the roughly 8 KB source budget, the optimizer selects functions, nearby declarations, and helpers. Callgrind profiles can guide it toward hotspots.
 
-The Groq-hosted `openai/gpt-oss-120b` model receives source text, timing/profile information, edit constraints, and recent feedback. It returns structured exact-match edits. The pipeline excludes test sources from editable files and checks configured protected benchmark drivers. The model proposes edits while deterministic backend code controls validation and acceptance. Clang AST information selects source context for the model.
+The Groq-hosted `openai/gpt-oss-120b` model receives source text, timing and profiling data, constraints, and feedback from earlier attempts. Test files are excluded from edits, and the pipeline checks protected benchmark drivers.
 
 ### Candidate lifecycle
 
-The original, current best, and each candidate remain separate copies. Rejected edits never replace the current best; repeated candidate contents are detected to avoid redundant benchmarks. After an accepted change, the pipeline refreshes analysis and profiling while retaining the original output references. It stops after two unsuccessful proposals or when the configured attempt budget ends.
+The optimizer keeps the original, best version, and candidate separate. It skips duplicate candidates and refreshes analysis after a successful edit. It stops after two unsuccessful proposals or when it reaches the attempt limit.
 
 ### Execution boundary
 
-The host runner starts a worker inside a temporary Docker container using a reusable toolchain image. Inputs are mounted read-only; the container has no network, drops capabilities, runs as an unprivileged user, and has resource limits. The worker compiles and evaluates the project. Model requests occur separately on the host. Native mode runs the worker directly for trusted local code.
+By default, each evaluation runs in a temporary Docker container with read-only inputs, resource limits, no network, and an unprivileged user with capabilities dropped. The host makes model calls. Trusted local projects can run natively.
 
 ### Final output
 
-A retained improvement is checked again against the original project. If that comparison fails, the pipeline restores the original. The download includes the project, a unified source diff, and a structured report with measurements and proposal history.
+If final confirmation fails, the optimizer restores the original. The download preserves the project structure and includes a unified diff, measurements, and proposal history.
 
 ## Implementation decisions
 
 ### Keep the project intact
 
-Focused edits preserve source files, headers, and multi-file build targets. That makes the output reviewable as a diff instead of an unfamiliar reconstruction.
+The optimizer preserves headers and multi-file build targets. Developers can also compile or benchmark a project without making model calls.
 
 ### Separate suggestions from acceptance
 
-The model cannot declare its own rewrite correct. The backend compiles it, compares stdout, stderr, and declared output files, then evaluates performance against the supplied workload.
+The backend tests each rewrite with fresh fixtures. Every candidate must compile, exit successfully, and match stdout, stderr, and declared output files on every supplied test case.
 
 ### Control the measurement
 
-Warmups and repeated runs alternate baseline/candidate execution order. The worker uses paired bootstrap estimates across workload rounds and requires the lower confidence bound to clear the configured improvement threshold. It also rejects material per-workload regressions and baseline workloads shorter than 5 ms. Profiling runs separately from timing so instrumentation overhead does not become the performance result.
+After warmups, the worker alternates which version runs first. It uses a paired bootstrap across workload rounds and accepts a speedup only when the lower confidence bound clears the configured threshold.
 
-### Make execution an explicit boundary
-
-Restricted Docker workers are the default. Trusted local projects can use native execution. Compile-only and benchmark-only modes run without model calls.
+The worker rejects material slowdowns on individual workloads and baselines under 5 ms. Profiling runs separately to keep instrumentation overhead out of the measurements.
 
 ## Evaluation
 
-I compared 22 custom benchmarks against a Clang `-O3` baseline on an Apple M4 and evaluated five LLVM programs separately.
+I compared 22 custom benchmarks against Clang `-O3` on an Apple M4. I evaluated five LLVM programs separately.
 
 <figure class="optimizer-results">
   <figcaption>Mean runtime reduction</figcaption>
@@ -117,18 +115,18 @@ I compared 22 custom benchmarks against a Clang `-O3` baseline on an Apple M4 an
   <div><b>5 LLVM test-suite programs</b><strong>21.6%</strong><svg aria-hidden="true"><rect width="21.6%" height="100%"/></svg><span>3 improved · 2 unchanged</span></div>
 </figure>
 
-<details class="details"><summary>How I calculated the results</summary><p>I summed the median runtimes of each program’s timed workloads, then averaged the percentage reductions across programs. Unchanged programs count as zero. The ≈70% headline rounds the custom suite’s mean to the nearest ten percentage points.</p><p>Both versions use the same build settings. Timings include process startup and program I/O and exclude compilation and fixture preparation.</p></details>
+<details class="details"><summary>How I calculated the results</summary><p>For each program I summed median runtimes across workloads, then averaged the percentage reductions across programs. Unchanged programs count as zero. The ≈70% headline rounds 66.4% to the nearest ten percentage points.</p><p>Both versions used identical build settings. Timings include startup and program I/O and exclude compilation and fixture preparation.</p></details>
 
 ### LLVM subset
 
-I used five pinned programs from LLVM’s `SingleSource/Benchmarks/Shootout-C++` collection with selected inputs and my own harness. The prime sieve improved the most, with a **69.2% runtime reduction**. Matrix multiplication and linked lists also improved, while arrays and heapsort were unchanged. The harness checks source hashes and reference outputs and prevents edits to the benchmark drivers.
+My harness pins five LLVM `SingleSource/Benchmarks/Shootout-C++` programs, verifies source hashes and reference outputs, and protects benchmark drivers. The prime sieve led with a **69.2% runtime reduction**. Matrix multiplication and linked lists improved. Arrays and heapsort were unchanged.
 
 <a href="https://github.com/atshah29/Cpp-optimize-assistant/tree/main/benchmarks/llvm" data-umami-event="github_click" data-umami-event-destination="https://github.com/atshah29/Cpp-optimize-assistant/tree/main/benchmarks/llvm" target="_blank" rel="noopener noreferrer">Explore the LLVM subset and evaluation policy ↗</a>
 
 ## Validation scope
 
-Matching the supplied outputs is evidence of correct behavior on those workloads, not a proof of equivalence for all inputs. Representative tests and deterministic outputs remain essential.
+Output checks cover only the workloads supplied. They depend on representative tests and deterministic outputs. Untested inputs can still behave differently.
 
-The app runs locally. Each session has its own temporary database and project files, so users download their results before shutting it down.
+The local database and project files last for one session. Download results before shutting down.
 
 Source code for the <a href="https://github.com/atshah29/Cpp-optimize-assistant/tree/main/go-worker" data-umami-event="github_click" data-umami-event-destination="https://github.com/atshah29/Cpp-optimize-assistant/tree/main/go-worker" target="_blank" rel="noopener noreferrer">Go worker</a>, <a href="https://github.com/atshah29/Cpp-optimize-assistant/blob/main/pipeline.py" data-umami-event="github_click" data-umami-event-destination="https://github.com/atshah29/Cpp-optimize-assistant/blob/main/pipeline.py" target="_blank" rel="noopener noreferrer">optimization pipeline</a>, <a href="https://github.com/atshah29/Cpp-optimize-assistant/blob/main/context.py" data-umami-event="github_click" data-umami-event-destination="https://github.com/atshah29/Cpp-optimize-assistant/blob/main/context.py" target="_blank" rel="noopener noreferrer">context selection</a>, and <a href="https://github.com/atshah29/Cpp-optimize-assistant/blob/main/worker.py" data-umami-event="github_click" data-umami-event-destination="https://github.com/atshah29/Cpp-optimize-assistant/blob/main/worker.py" target="_blank" rel="noopener noreferrer">evaluation worker</a>.

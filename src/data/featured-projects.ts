@@ -35,9 +35,9 @@ export const featuredProjects = {
     result: 'Wireless control and autonomous line following', left: 'MSP430 + ESP32', right: 'Embedded C',
     labels: ['Sense', 'Correct', 'Follow'],
     steps: [
-      { label: 'Sense', caption: 'Read the line position', text: 'Calibrated sensor readings locate the track and provide the feedback used by the line-following algorithm.' },
-      { label: 'Calculate turn', caption: 'Calculate the correction strength', text: 'The algorithm calculates turn intensity from sensor readings, avoiding aggressive corrections that could send the vehicle off the track.' },
-      { label: 'Adjust', caption: 'Apply the correction and keep following', text: 'Motor adjustments bring the vehicle back toward the line. Wireless commands make speed and correction settings configurable during testing.' },
+      { label: 'Sense', caption: 'Read two line sensors', text: 'I calibrated the detectors on black and white surfaces. The controller compares each reading with a shared threshold to tell which sensor is over the line.' },
+      { label: 'Steer', caption: 'Turn until both sensors see the line', text: 'When only one sensor sees the line, the car turns toward it. The other sensor tells the car when to stop turning.' },
+      { label: 'Follow', caption: 'Drive forward or recover the line', text: 'The car drives straight while both sensors see the line. If both lose it, the car reverses until either sensor finds the line again.' },
     ],
   },
 };
