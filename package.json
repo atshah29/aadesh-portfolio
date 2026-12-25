@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "skills:check": "npx --yes skills@1.12.2 check --project --no-telemetry"
   },
   "dependencies": {
     "@astrojs/react": "7.1.2",
