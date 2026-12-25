@@ -27,7 +27,7 @@ links:
 
 ## Competition outcome
 
-Our project placed **2nd out of 60 teams** in a graduate-level value-prediction competition, with additional recognition for exploring a novel approach. The hybrid achieved **2.054 harmonic-mean IPC**, approximately **24% higher** than the 1.66 baseline without value prediction, within a **32 KB predictor budget**.
+Our project placed **2nd out of 60 teams** in a graduate-level value-prediction competition, with additional recognition for exploring a novel approach. Across **15 benchmarks**, our hybrid predictor raised harmonic-mean instructions per cycle (IPC) from 1.66 without value prediction to **2.054**, a gain of about **24%** within a **32 KB budget**.
 
 ## My contribution
 

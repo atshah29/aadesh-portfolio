@@ -1,8 +1,8 @@
 ---
 slug: "cpp-optimizer"
 order: 2
-title: "C++ Optimize Assistant"
-cardTitle: "C++ Optimize Assistant"
+title: "C++ Optimization Assistant"
+cardTitle: "C++ Optimization Assistant"
 category: "AI-assisted optimization"
 summary: "Built an LLM-assisted C/C++ optimizer that compiles, checks outputs, and benchmarks proposed edits before keeping measured improvements."
 description: "An AI-assisted C/C++ optimization tool that validates source changes and measures their effect on execution time."
