@@ -436,7 +436,7 @@ dialog img { max-height: 80vh; max-width: 90vw; object-fit: contain; background:
 @media (prefers-reduced-motion: reduce) {
   .data-particle-stream { display: none; }
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 /* Shared grid sizing reserves the tallest slide, including enlarged text.
