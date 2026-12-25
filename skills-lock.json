@@ -141,12 +141,28 @@
       "computedHash": "1ab2387f6e694718a4f1b5acf2a4ab16e1b884c3428adf5f6b26d830f00826cf",
       "installMode": "copy"
     },
+    "impeccable": {
+      "commit": "baf94cc174f06237455ae511b7c0fff5ee38390f",
+      "computedHash": "a61b5e7e63a43cfe03fd1d2c3dff5edd98efd9ae7d88f4b513129092e82fe515",
+      "installMode": "copy",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
     "improve-animations": {
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "skillPath": "skills/improve-animations/SKILL.md",
       "computedHash": "f6652a3bb94950baa33c684cc0966c838eb65cf22ebb5769a4f51ea205c254fe",
       "installMode": "copy"
+    },
+    "lenis": {
+      "commit": "49f9539f2974271aff4fff0acc03012150b52a1c",
+      "source": "darkroomengineering/lenis",
+      "sourceType": "github",
+      "skillPath": "skills/lenis/SKILL.md",
+      "installMode": "copy",
+      "computedHash": "482460a2ef67807cc650f463a860a5cd314cb05f0184feb624255ed6bae838b0"
     },
     "mobile-native": {
       "source": "emilkowalski/skills",
@@ -168,6 +184,14 @@
       "skillPath": "skills/prototype/SKILL.md",
       "computedHash": "77be567d8c946608fdd15e61b62ab383cdf289a194dce2479828b7eda860d3ba",
       "installMode": "copy"
+    },
+    "react-bits": {
+      "commit": "b63089a93961c5466ed1a9eaa6518e51c7586dad",
+      "computedHash": "017cf370c3ed274bb5465fd11e1719cdf3f572818a0ca0017a52834ad5443818",
+      "installMode": "copy",
+      "skillPath": "skills/react-bits/SKILL.md",
+      "source": "DavidHDev/react-bits",
+      "sourceType": "github"
     },
     "remove-animations": {
       "source": "emilkowalski/skills",
