@@ -20,9 +20,9 @@ const stages = [
   {stages.map(({ x, width, label }, index) => <g data-pipeline-stage={index}>
     <rect class="pipeline-stage" x={x} y="57" width={width} height="39" rx="5" />
     {index === 3 ? <>
-      <text class="pipeline-stage-label" x={x + width / 2} y="53">Execute</text>
-      <rect class="pipeline-instruction" data-producer-instruction x="248" y="66" width="45" height="7" rx="2" />
-      <rect class="pipeline-instruction pipeline-dependent" data-dependent-instruction x="248" y="81" width="45" height="7" rx="2" />
+      <text class="pipeline-stage-label" x={x + width / 2} y="71">Execute</text>
+      <rect class="pipeline-instruction" data-producer-instruction x="248" y="76" width="45" height="5" rx="2" />
+      <rect class="pipeline-instruction pipeline-dependent" data-dependent-instruction x="248" y="85" width="45" height="5" rx="2" />
     </> : label.map((line, i) => <text class="pipeline-stage-label" x={x + width / 2} y={label.length > 1 ? 73 + i * 12 : 80}>{line}</text>)}
   </g>)}
   <path class="pipeline-ready-arrow" d="M190 51L194 57L198 51" />

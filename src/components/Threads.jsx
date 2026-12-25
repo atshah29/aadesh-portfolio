@@ -62,6 +62,7 @@ export default function Threads({
     let width = 1, height = 1, dpr = 1, bounds, touchTimer;
     let pointer = [0, 0], target = [0, 0], presence = 0, inside = false;
     let paletteKey = '', primary = [], accent = [];
+    const sharedWave = new Float64Array(129);
 
     function render() {
       const s = settings.current;
@@ -77,6 +78,11 @@ export default function Threads({
       const mouseY = pointer[0] * sin + pointer[1] * cos;
       const reach = Math.min(width, height) * .18;
       const segments = clamp(Math.round(width / 11), 48, 128);
+      const t = time / 10;
+      // The second noise field is identical at a given x across every thread.
+      for (let j = 0; j <= segments; j++) {
+        sharedWave[j] = noise(t * 3.5 + s.seed, (j / segments * s.waves + t) * 3.5) / 1.5;
+      }
       ctx.setTransform(dpr, 0, 0, -dpr, canvas.width / 2, canvas.height / 2);
       ctx.rotate(radians);
       ctx.lineCap = 'round';
@@ -92,8 +98,7 @@ export default function Threads({
         for (let j = 0; j <= segments; j++) {
           const x = j / segments;
           const ramp = smooth(clamp((x - splitPoint) / Math.max(.2, .7 - splitPoint), 0, 1));
-          const t = time / 10;
-          const variation = lerp(noise(t * 2.5 + s.seed, (x * s.waves + perc) * 2.5), noise(t * 3.5 + s.seed, (x * s.waves + t) * 3.5) / 1.5, x * .3);
+          const variation = ramp ? lerp(noise(t * 2.5 + s.seed, (x * s.waves + perc) * 2.5), sharedWave[j], x * .3) : 0;
           const px = (x - .5) * length;
           let py = ((perc - .5) * s.distance + variation * ramp * .25 * s.amplitude) * across;
           if (s.enableMouseInteraction && presence > .001) {

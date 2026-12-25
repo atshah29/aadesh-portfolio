@@ -134,16 +134,21 @@ export function initProjectReader({ lock, unlock }) {
     if (record.placeholder.isConnected) record.placeholder.replaceWith(record.article);
     if (clearNames) sharedNames(record.article, false);
   }
-  function open(article, { push = true, immediate = false } = {}) {
+  function open(article, { push = true, immediate = false, trigger = null } = {}) {
     if (active) return;
     const record = makeRecord(article);
-    origin = { article: projects.find(project => project.id === history.state?.portfolioOrigin) || article, y: scrollY };
+    const previous = !push && history.state;
+    origin = {
+      article: projects.find(project => project.id === previous?.portfolioOrigin) || article,
+      trigger: trigger || (previous?.portfolioTrigger && document.getElementById(previous.portfolioTrigger)),
+      y: scrollY,
+    };
     active = record;
     destination = article;
     closePending = false;
     const ownRevision = ++revision;
-    sharedNames(article, true);
-    if (push) history.pushState({ portfolioReader: record.details.dataset.project, portfolioReturn: location.href, portfolioOrigin: article.id }, '', `#${article.id}`);
+    sharedNames(article, !origin.trigger);
+    if (push) history.pushState({ portfolioReader: record.details.dataset.project, portfolioReturn: location.href, portfolioOrigin: article.id, portfolioTrigger: trigger?.id }, '', `#${article.id}`);
     transitionView(() => {
       if (revision !== ownRevision) return;
       mount(record);
@@ -187,7 +192,15 @@ export function initProjectReader({ lock, unlock }) {
     restoring = true;
     const ownRevision = ++revision;
     // Returning to a different source card uses a fade, not a mismatched image morph.
-    sharedNames(record.article, record.article === returnTo.article);
+    sharedNames(record.article, !returnTo.trigger && record.article === returnTo.article);
+    const restorePosition = () => {
+      window.scrollTo({ top: returnTo.y, behavior: 'instant' });
+      // Forward navigation may reopen a project after the carousel has advanced.
+      const trigger = returnTo.trigger?.closest('[inert]')
+        ? document.querySelector('[data-feature-select][aria-pressed="true"]')
+        : returnTo.trigger;
+      (trigger || returnTo.article.querySelector('summary')).focus({ preventScroll: true });
+    };
     transitionView(() => {
       gsap.killTweensOf(content);
       gsap.set(content, { clearProps: 'opacity,transform' });
@@ -196,16 +209,14 @@ export function initProjectReader({ lock, unlock }) {
       restore(record, false);
       document.body.classList.remove('reader-open');
       document.body.style.top = '';
-      window.scrollTo({ top: returnTo.y, behavior: 'instant' });
+      restorePosition();
       unlock();
-      returnTo.article.querySelector('summary').focus({ preventScroll: true });
       document.dispatchEvent(new CustomEvent('portfolio:reader', { detail: { open: false } }));
       document.dispatchEvent(new CustomEvent('portfolio:layout-change'));
       // Native hash-history restoration runs after popstate and can override both.
       requestAnimationFrame(() => {
         if (revision !== ownRevision || active) return;
-        window.scrollTo({ top: returnTo.y, behavior: 'instant' });
-        returnTo.article.querySelector('summary').focus({ preventScroll: true });
+        restorePosition();
       });
       setTimeout(() => { restoring = false; }, 160);
     }, 'project', immediate).finally(() => sharedNames(record.article, false));
@@ -234,6 +245,15 @@ export function initProjectReader({ lock, unlock }) {
   // Keep reader navigation out of the page's anchor/disclosure handler.
   document.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;
+    const trigger = event.target.closest('a[data-open-project]');
+    if (trigger && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+      const article = projects.find(project => project.id === `project-${trigger.dataset.openProject}`);
+      if (article) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        open(article, { trigger, immediate: event.detail === 0 });
+        return;
+      }
+    }
     const summary = event.target.closest('.project-disclosure > summary');
     if (summary) {
       event.preventDefault(); event.stopImmediatePropagation();

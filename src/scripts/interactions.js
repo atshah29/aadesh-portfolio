@@ -196,21 +196,27 @@ media.add({ desktop: '(min-width: 801px) and (pointer: fine)', reduce: '(prefers
     tick = time => lenis?.raf(time * 1000);
     gsap.ticker.add(tick);
   }
-  if (!reduce) {
-    gsap.from('.hero-kicker, .hero h1, .hero .availability, .hero .intro, .hero .actions', {
-      y: 18, opacity: 0, duration: 0.8, stagger: 0.09, ease: 'power3.out', clearProps: 'transform,opacity',
-    });
-    gsap.from('.hero-feature', { x: 22, opacity: 0, duration: 1, delay: 0.15, ease: 'power3.out', clearProps: 'transform,opacity' });
-    document.querySelectorAll('[data-reveal]').forEach(element => {
-      gsap.from(element, { y: 22, opacity: 0, duration: 0.65, ease: 'power2.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: element, start: 'top 93%', once: true } });
-    });
-  }
   return () => {
     if (tick) gsap.ticker.remove(tick);
     lenis?.destroy();
     lenis = undefined;
   };
 });
+
+// Changing the scroll driver on resize must not replay the entrance or hide
+// content the visitor has already reached.
+if (!reducedMotion.matches) {
+  const entrance = gsap.context(() => {
+    gsap.from('.hero-kicker, .hero h1, .hero .availability, .hero .intro, .hero .actions', {
+      y: 12, opacity: 0.35, duration: 0.55, stagger: 0.055, ease: 'power3.out', clearProps: 'transform,opacity',
+    });
+    gsap.from('.hero-feature', { x: 14, opacity: 0.35, duration: 0.65, delay: 0.08, ease: 'power3.out', clearProps: 'transform,opacity' });
+    document.querySelectorAll('[data-reveal]').forEach(element => {
+      gsap.from(element, { y: 14, opacity: 0.3, duration: 0.42, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: element, start: 'top 97%', once: true } });
+    });
+  });
+  reducedMotion.addEventListener('change', () => entrance.revert(), { once: true });
+}
 if (window.location.hash) requestAnimationFrame(() => revealHash(true));
 window.addEventListener('load', () => {
   refreshLayout();

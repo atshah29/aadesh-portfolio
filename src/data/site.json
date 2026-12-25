@@ -3,8 +3,8 @@
   "initials": "AS",
   "title": "Aadesh Shah | Software, Systems & Applied AI",
   "description": "Computer Engineering at NC State. Agentic AI and LLM applications, backend and cloud systems, performance engineering, and efficient machine learning.",
-  "status": "Former Software Development Engineer Intern at AWS",
-  "intro": "I built an agentic app that cut setup time for routine data center simulations from hours to minutes. I’m interested in backend systems, applied AI, and performance. I’m completing my Computer Engineering bachelor’s at NC State in December 2027.",
+  "status": "Computer Engineering student at NC State",
+  "intro": "During my AWS internship, I built an agentic app that cut setup time for routine data center simulations from hours to minutes. I’m interested in backend systems, applied AI, and performance.",
   "email": "aaditshah05@gmail.com",
   "github": "https://github.com/atshah29",
   "linkedin": "https://linkedin.com/in/aadesh-shah1",
@@ -66,8 +66,23 @@
   "additionalProjects": [
     {
       "name": "Stock Trading Application",
-      "technologies": "C++ · MySQL · Python · PyTorch",
-      "description": "Across 100 simulated accounts, four workers handled 3.7× as many orders per second as one, preserving FIFO per account. I fine-tuned FinBERT to classify sentiment in stock market posts and reached 85% validation accuracy in my latest run.",
+      "technologies": "C++ · MySQL · Python",
+      "mlTools": "PyTorch · Hugging Face Transformers",
+      "description": "Across 100 simulated accounts, four workers processed 3.7× as many orders per second as one. I fine-tuned FinBERT to classify sentiment in stock market posts, reaching 85% validation accuracy.",
+      "details": [
+        {
+          "title": "Order execution",
+          "text": "Each account has a first-in, first-out queue. Workers can trade for different accounts in parallel while MySQL transactions keep balances and holdings consistent. Across six runs of 2,000 orders, median throughput rose from 1,145 to 4,286 orders per second.",
+          "link": "Benchmark results",
+          "url": "https://github.com/atshah29/TradingApp/blob/main/benchmarks/results.csv"
+        },
+        {
+          "title": "Sentiment analysis",
+          "text": "I replaced FinBERT’s three-class output layer with a binary classifier. Of 6,016 training posts, nearly twice as many were positive as negative. I weighted the loss to give both classes equal influence. My latest run reached 84.55% validation accuracy.",
+          "link": "Training setup",
+          "url": "https://github.com/atshah29/TradingApp/tree/main/training"
+        }
+      ],
       "url": "https://github.com/atshah29/TradingApp"
     },
     {

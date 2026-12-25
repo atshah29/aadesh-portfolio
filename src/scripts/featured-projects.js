@@ -22,8 +22,9 @@ export function initFeaturedProjects() {
   let manualHold = false;
   let pointerPaused = false;
   let focusPaused = false;
+  let gesture = null;
   let visible = false;
-  let timer;
+  let clock;
   let readerOpen = false;
 
   root.dataset.enhanced = 'true';
@@ -63,13 +64,13 @@ export function initFeaturedProjects() {
           .to([producer, dependent], { fill: color('--diagram-line'), duration: 0.5 }, 4.1)
           .to(validation, { opacity: 0.25, duration: 0.5 }, 4.1);
         timeline.add(stageCycle, 0)
-          .fromTo(slide.querySelectorAll('[data-prediction-pulse], [data-prediction-branch]'), { strokeDashoffset: 36 }, { strokeDashoffset: 0, duration: 1.1, ease: 'none', repeat: -1 }, 0)
-          .fromTo(slide.querySelector('[data-pipeline-flow]'), { strokeDashoffset: 10 }, { strokeDashoffset: 0, duration: 0.7, ease: 'none', repeat: -1 }, 0);
+          .fromTo(slide.querySelectorAll('[data-prediction-pulse], [data-prediction-branch]'), { strokeDashoffset: 36 }, { strokeDashoffset: 0, autoRound: false, duration: 1.1, ease: 'none', repeat: -1 }, 0)
+          .fromTo(slide.querySelector('[data-pipeline-flow]'), { strokeDashoffset: 10 }, { strokeDashoffset: 0, autoRound: false, duration: 0.7, ease: 'none', repeat: -1 }, 0);
       } else if (optimizer) {
         const length = optimizer.getTotalLength();
         const duration = 4.2;
         // The closed path and dash pattern share an exact period at the seam.
-        timeline.fromTo(optimizer, { strokeDasharray: `24 ${length - 24}`, strokeDashoffset: length }, { strokeDashoffset: 0, duration, ease: 'none' }, 0);
+        timeline.fromTo(optimizer, { strokeDasharray: `24 ${length - 24}`, strokeDashoffset: length }, { strokeDashoffset: 0, autoRound: false, duration, ease: 'none' }, 0);
         slide.querySelectorAll('[data-optimizer-node] rect').forEach((node, index) => {
           const arrival = duration * index * 100 / length;
           timeline.to(node, { stroke: color('--accent'), duration: 0.2 }, arrival)
@@ -85,7 +86,7 @@ export function initFeaturedProjects() {
         const travelTime = distance => duration * distance / (length + 24);
         // One uninterrupted packet crosses every stage. The fixed waveform stays
         // visible between packets, and the CNN activates when the packet arrives.
-        timeline.fromTo(flow, { strokeDasharray: `24 ${length}`, strokeDashoffset: length + 24 }, { strokeDashoffset: 0, duration, ease: 'none' }, 0);
+        timeline.fromTo(flow, { strokeDasharray: `24 ${length}`, strokeDashoffset: length + 24 }, { strokeDashoffset: 0, autoRound: false, duration, ease: 'none' }, 0);
         bins.forEach((bin, index) => {
           const arrival = travelTime(waveLength + 17 + index * 10);
           timeline.to(bin, { opacity: 1, duration: 0.14 }, arrival)
@@ -171,16 +172,14 @@ export function initFeaturedProjects() {
   }
 
   function clearClock() {
-    window.clearTimeout(timer);
-    timer = undefined;
-    gsap.killTweensOf(progress);
+    clock?.kill();
+    clock = undefined;
     gsap.set(progress, { scaleX: 0 });
   }
   function sync() {
-    clearClock();
     const paused = userPaused || manualHold || exploring || motion.matches;
     const canAnimate = !paused && visible && !document.hidden && !readerOpen;
-    const canRotate = canAnimate && !pointerPaused && !focusPaused;
+    const canRotate = canAnimate && !pointerPaused && !focusPaused && !gesture;
     root.dataset.playing = String(canRotate);
     root.toggleAttribute('data-hero-motion-paused', userPaused || motion.matches);
     playback.disabled = motion.matches;
@@ -191,14 +190,20 @@ export function initFeaturedProjects() {
     illustrations.forEach((timeline, index) => { if (index !== current || !canAnimate) timeline.pause(); });
     if (canAnimate) illustration(current).play();
     if (motion.matches || userPaused || !visible || document.hidden) explorers.get(current)?.settle();
-    if (canRotate) {
-      gsap.fromTo(progress, { scaleX: 0 }, { scaleX: 1, duration: interval / 1000, ease: 'none' });
-      timer = window.setTimeout(() => select((current + 1) % slides.length), interval);
+    // Drive the timer and the progress line with the same clock. A hover,
+    // focus change or trip off screen should hold the exact frame.
+    if (canRotate && !clock) {
+      clock = gsap.fromTo(progress, { scaleX: 0 }, {
+        scaleX: 1, duration: interval / 1000, ease: 'none',
+        onComplete: () => select(current + 1),
+      });
     }
+    clock?.paused(!canRotate);
   }
   function select(index, manual = false, immediate = false) {
     const next = (index + slides.length) % slides.length;
     if (next === current) { sync(); return; }
+    clearClock();
     illustrations.get(current)?.pause();
     explorers.get(current)?.reset();
     current = next;
@@ -218,25 +223,43 @@ export function initFeaturedProjects() {
     sync();
   }
   const swipeArea = root.querySelector('.feature-slides');
-  let gesture = null;
-  let suppressClickUntil = 0;
+  let swiped = false;
   swipeArea.addEventListener('pointerdown', event => {
+    // Suppress only the click synthesized by a swipe. A fresh tap, even a
+    // very fast one on the new project, must reach its link or button.
+    swiped = false;
     if (exploring || event.target.closest('button') || event.pointerType === 'mouse' || !event.isPrimary) return;
     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    sync();
   }, { passive: true });
+  // A horizontal swipe belongs to the carousel. Otherwise Chromium can
+  // interpret the next tap as stopping a fling and drop its click entirely.
+  // Leave vertical panning and multi-touch zoom to the browser.
+  swipeArea.addEventListener('touchmove', event => {
+    if (!gesture || !event.cancelable || event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    const dx = Math.abs(touch.clientX - gesture.x);
+    const dy = Math.abs(touch.clientY - gesture.y);
+    if (dx > 24 && dx > dy * 1.5) event.preventDefault();
+  }, { passive: false });
   swipeArea.addEventListener('pointerup', event => {
     const start = gesture;
-    gesture = null;
     if (!start || event.pointerId !== start.id) return;
+    gesture = null;
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
-    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    suppressClickUntil = performance.now() + 400;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) { sync(); return; }
+    swiped = true;
     select(current + (dx < 0 ? 1 : -1), true);
   }, { passive: true });
-  swipeArea.addEventListener('pointercancel', () => { gesture = null; }, { passive: true });
+  swipeArea.addEventListener('pointercancel', event => {
+    if (gesture?.id !== event.pointerId) return;
+    gesture = null;
+    sync();
+  }, { passive: true });
   swipeArea.addEventListener('click', event => {
-    if (performance.now() >= suppressClickUntil) return;
+    if (!swiped || !event.detail) return;
+    swiped = false;
     event.preventDefault();
     event.stopPropagation();
   }, true);
@@ -307,7 +330,7 @@ export function initFeaturedProjects() {
   observer.observe(root);
   // Release animation contexts when navigating away; bfcache can resume safely.
   window.addEventListener('pagehide', () => {
-    clearClock();
+    clock?.pause();
     illustrations.forEach(timeline => timeline.pause());
     explorers.forEach(explorer => explorer.settle());
   });

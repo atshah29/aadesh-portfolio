@@ -2,7 +2,7 @@
 export const featuredProjects = {
   'value-prediction': {
     value: '2', unit: 'nd', caption: 'out of 60 teams', context: 'Graduate-level competition',
-    result: '≈24% higher harmonic-mean IPC', left: 'SVP + VTAGE', right: '31.97 / 32 KB',
+    result: '≈24% higher harmonic-mean IPC', left: 'C++ · RISC-V', right: '31.97 / 32 KB',
     labels: ['Predicted values let dependents execute early'],
     steps: [
       { label: 'Predict', caption: 'A confident value enters the pipeline', text: 'Stride and branch-history predictors offer candidate values. A fully confident VTAGE prediction takes priority; otherwise, a confident stride prediction can supply the result.' },

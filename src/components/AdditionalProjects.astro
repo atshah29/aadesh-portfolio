@@ -7,7 +7,20 @@ import CardCircuit from './CardCircuit.astro';
   <SectionHeading title="Additional projects" />
   <div class="moregrid">{site.additionalProjects.map(p => <article data-reveal data-energy-card>
     <CardCircuit />
-    <div class="eyebrow">{p.technologies}</div><h3>{p.name}</h3><p>{p.description}</p>
-    <div class="actions"><a class="textlink" href={p.url} data-umami-event={p.url.startsWith('https://github.com/') ? 'github_click' : undefined} data-umami-event-destination={p.url} target="_blank" rel="noopener noreferrer">Explore source ↗</a></div>
+    <div class="eyebrow">{p.technologies}{p.mlTools && <span>{p.mlTools}</span>}</div>
+    <h3>{p.name}</h3><p>{p.description}</p>
+    <div class="project-resources">
+      {p.details && <details class="additional-details" data-disclosure="additional">
+        <summary>How I built it <span class="plus-icon" aria-hidden="true"></span></summary>
+        <div class="disclosure-panel">
+          {p.details.map(detail => <div>
+            <h4>{detail.title}</h4>
+            <p>{detail.text}</p>
+            <a class="textlink" href={detail.url} data-umami-event="github_click" data-umami-event-destination={detail.url} target="_blank" rel="noopener noreferrer">{detail.link} ↗</a>
+          </div>)}
+        </div>
+      </details>}
+      <a class="textlink" href={p.url} data-umami-event={p.url.startsWith('https://github.com/') ? 'github_click' : undefined} data-umami-event-destination={p.url} target="_blank" rel="noopener noreferrer">Explore source ↗</a>
+    </div>
   </article>)}</div>
 </section>

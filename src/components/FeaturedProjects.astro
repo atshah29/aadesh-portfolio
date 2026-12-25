@@ -27,7 +27,7 @@ import { featuredProjects } from '../data/featured-projects';
               <span data-explore-caption-text>{h.steps[0].caption}</span>
             </div>
           </div>
-          <a class="feature-bottom feature-project-link" href={`#project-${project.slug}`} data-open-project={project.slug} aria-label={`View ${project.cardTitle} project details`}><div><h2>{project.cardTitle}</h2><p>{h.result}</p></div><span class="circle-arrow" aria-hidden="true">↗</span></a>
+          <a class="feature-bottom feature-project-link" id={`featured-${project.slug}`} href={`#project-${project.slug}`} data-open-project={project.slug} aria-label={`View ${project.cardTitle} project details`}><div><h2>{project.cardTitle}</h2><p>{h.result}</p></div><span class="circle-arrow" aria-hidden="true">↗</span></a>
           <button type="button" class="feature-explore-toggle" data-explore-toggle aria-expanded="false" aria-controls={`explore-${project.slug}`}>
             <span data-explore-toggle-label>Explore how it works</span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
           </button>

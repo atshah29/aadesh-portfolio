@@ -8,8 +8,8 @@ summary: "Designed and integrated a hybrid value predictor into an out-of-order 
 description: "Placed 2nd out of 60 teams in a graduate-level competition with a hybrid value predictor delivering approximately 24% higher IPC within a 32 KB budget."
 role: "Predictor architecture, design, implementation, and evaluation"
 context: "Graduate architecture project · Jan–Apr 2026"
-technology: "C++ · SVP · VTAGE"
-tags: ["C++", "SVP + VTAGE", "Simulation"]
+technology: "C++ · RISC-V · SVP · VTAGE"
+tags: ["C++", "RISC-V", "SVP + VTAGE", "Simulation"]
 result: "2nd of 60 teams · ≈24% higher harmonic-mean IPC"
 visual: "predictor"
 image: "/assets/value-predictor-preview.webp"
