@@ -23,9 +23,10 @@ const stages = [
       <text class="pipeline-stage-label" x={x + width / 2} y="71">Execute</text>
       <rect class="pipeline-instruction" data-producer-instruction x="248" y="76" width="45" height="5" rx="2" />
       <rect class="pipeline-instruction pipeline-dependent" data-dependent-instruction x="248" y="85" width="45" height="5" rx="2" />
+      <path class="pipeline-validation" data-pipeline-validation
+        transform={`translate(${x + width / 2} 106)`} d="M-5.5 0L-1.5 4L5.5 -4" />
     </> : label.map((line, i) => <text class="pipeline-stage-label" x={x + width / 2} y={label.length > 1 ? 73 + i * 12 : 80}>{line}</text>)}
   </g>)}
   <path class="pipeline-ready-arrow" d="M190 51L194 57L198 51" />
-  <path class="pipeline-validation" data-pipeline-validation d="M251 106L255 110L262 102" />
   <path class="explore-signal" data-explore-signal />
 </svg>
