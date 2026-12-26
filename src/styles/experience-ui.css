@@ -56,7 +56,7 @@ body.reader-open { position: fixed; width: 100%; overflow: hidden; }
 .project-reader .project-thumb { height: 260px; }
 .project-reader img { max-width: 100%; max-height: none; }
 .project-reader .project-thumb img { width: 100%; height: 100%; object-fit: contain; }
-.project-reader .project-thumb.car img { object-fit: cover; }
+.project-reader .project-thumb.car img { width: auto; }
 .project-reader .project-preview h3 { color: var(--ink); font-size: clamp(28px, 3vw, 40px); }
 .project-reader .project-expand-label, .project-reader .card-circuit { display: none; }
 .project-reader .project-expanded { margin: 0 40px; padding: 32px 0 40px; }

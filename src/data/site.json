@@ -16,13 +16,13 @@
   "experience": [
     {
       "company": "Amazon Web Services",
-      "dates": "Sep · Nov 2026",
+      "dates": "Sep–Nov 2026",
       "role": "Software Development Engineer Intern",
-      "summary": "Built an agentic app that turns plain-language requests into coordinated edits across 80+ linked files for data center planning simulations.",
+      "summary": "Built a Strands agent on Amazon Bedrock AgentCore that turns plain-language requests into coordinated edits across 80+ JSON files for data center simulations.",
       "highlight": "Routine setup fell from hours to minutes",
       "detailSummary": "Complex changes dropped from days to about 30 minutes, helping the team compare how different plans would meet customer demand.",
       "contributions": [
-        "Built a Strands agent on Amazon Bedrock AgentCore Runtime, a web UI, and a CLI. Pydantic checks proposed edits. After user approval, the agent generates simulation inputs in the background and saves them to S3.",
+        "Built a web UI and CLI for the agent running on AgentCore Runtime. Pydantic validates proposed edits. After user approval, the agent generates simulation inputs in the background and saves them to S3.",
         "Built a scheduled ECS task on Fargate that generates field schemas and a dependency graph across JSON files so the agent can coordinate edits.",
         "Stored plans in S3 by plan ID and IAM-verified user ID so users could resume edits.",
         "Cached frequently read JSON and JSONL data as Parquet for faster DuckDB queries.",
@@ -32,7 +32,7 @@
     },
     {
       "company": "Tanium",
-      "dates": "Jun · Aug 2026",
+      "dates": "Jun–Aug 2026",
       "role": "Software Engineering Intern",
       "summary": "Built a Go service that filtered out unsupported Docker images (≈40% of submissions) before vulnerability scans ran on AWS Lambda.",
       "highlight": "Lambda failure rate fell from 30% to 1%",
@@ -43,7 +43,7 @@
     },
     {
       "company": "Columbus McKinnon",
-      "dates": "Jun · Aug 2025",
+      "dates": "Jun–Aug 2025",
       "role": "R&D Embedded Software Intern",
       "summary": "Led C/C++ development of a radio controller on FreeRTOS and refined it with customer feedback.",
       "highlight": "Radio control prototype for 5+ product lines",
@@ -65,29 +65,54 @@
   "additionalProjects": [
     {
       "name": "Stock Trading Application",
-      "technologies": "C++ · MySQL · Python",
-      "mlTools": "PyTorch · Hugging Face Transformers",
+      "technologies": ["C++ · MySQL · Python", "PyTorch · Hugging Face Transformers"],
       "description": "Across 100 simulated accounts, four workers processed 3.7× as many orders per second as one. I fine-tuned FinBERT to classify sentiment in stock posts with 85% validation accuracy.",
       "details": [
         {
           "title": "Order execution",
-          "text": "A FIFO queue keeps each account’s orders in sequence. Workers process different accounts in parallel, and MySQL transactions protect balances and holdings. Across six runs of 2,000 orders per configuration, median throughput rose from 1,145 to 4,286 orders per second. With one account, throughput barely changed.",
+          "text": "My C++ thread pool processes accounts in parallel and preserves FIFO order per account. MySQL locks the account row and commits each trade and balance update together. Across six 2,000-order runs per configuration, median throughput rose from 1,145 to 4,286 orders per second. A single account saw little gain.",
           "link": "Benchmark results",
           "url": "https://github.com/atshah29/TradingApp/blob/main/benchmarks/results.csv"
         },
         {
           "title": "Sentiment analysis",
-          "text": "The 6,016 training examples included stock posts and news from Financial PhraseBank. I replaced FinBERT’s three-class output with a binary classifier and weighted the loss by class. FinBERT had already seen PhraseBank, so I used only stock posts for validation and testing.",
+          "text": "I trained a binary classifier with class-weighted loss on 6,016 examples, combining stock posts with news from Financial PhraseBank. Since FinBERT had already seen PhraseBank, I used only stock posts for validation and testing.",
           "link": "Training setup",
           "url": "https://github.com/atshah29/TradingApp/tree/main/training"
+        },
+        {
+          "title": "Avoiding repeated inference",
+          "text": "A background thread refreshes a news sentiment cache by ticker. In a four-thread benchmark with fixed headlines, the warm cache served 48 lookups without restarting Python or reloading FinBERT.",
+          "link": "Cache benchmark",
+          "url": "https://github.com/atshah29/TradingApp/blob/main/benchmarks/news_cache.md"
         }
       ],
       "url": "https://github.com/atshah29/TradingApp"
     },
     {
       "name": "Pico-Pong",
-      "technologies": "Embedded C · Raspberry Pi Pico",
-      "description": "An embedded Pong game with an OLED display, potentiometer paddle control, and buzzer feedback.",
+      "technologies": ["Embedded C · Raspberry Pi Pico", "I²C · ADC · PWM"],
+      "description": "I wrote a C game loop that reads a potentiometer to move the paddle, checks for collisions, and redraws a 128 × 64 OLED. Each hit triggers a PWM tone.",
+      "details": [
+        {
+          "title": "Paddle control",
+          "text": "I mapped the potentiometer’s 12-bit ADC reading to a vertical position. Clamping that position between 0 and 49 keeps all 15 pixels of the paddle on screen, even at the ends of the dial.",
+          "link": "Input mapping",
+          "url": "https://github.com/atshah29/Pico-Pong/blob/9b3ec876350d8ce9b96e2fd57a55c2c91b38ca0f/PicoPong.c#L98-L104"
+        },
+        {
+          "title": "Collision detection and display",
+          "text": "The loop reverses the ball’s direction when it hits a wall or the paddle. I redraw the score, paddle, and ball on an SSD1306 display over a 400 kHz I²C bus.",
+          "link": "Game loop",
+          "url": "https://github.com/atshah29/Pico-Pong/blob/9b3ec876350d8ce9b96e2fd57a55c2c91b38ca0f/PicoPong.c#L105-L151"
+        },
+        {
+          "title": "Audio feedback",
+          "text": "I set the PWM clock divider from the Pico’s system clock and the target frequency. Each paddle hit triggers a 500 Hz tone through the buzzer.",
+          "link": "PWM configuration",
+          "url": "https://github.com/atshah29/Pico-Pong/blob/9b3ec876350d8ce9b96e2fd57a55c2c91b38ca0f/PicoPong.c#L33-L50"
+        }
+      ],
       "url": "https://github.com/atshah29/Pico-Pong"
     }
   ]

@@ -4,12 +4,12 @@ order: 4
 title: "Wireless & Autonomous Embedded Car"
 cardTitle: "Wireless & Autonomous Car"
 category: "Embedded systems"
-summary: "Built C firmware for wireless driving and autonomous line following, including recovery when both sensors lose the track."
-description: "I built a car that switches from phone control to autonomous line following. It finished the final exam course on its first attempt."
-role: "Firmware development · Controls and maneuver modes"
+summary: "Linked an ESP32 and MSP430 over UART for phone control. The car tracks a line autonomously and recovers if both sensors lose it."
+description: "I wrote C firmware that switches between Wi-Fi driving commands and autonomous line following. The car finished the final exam course on its first attempt."
+role: "Firmware · Serial communication · Motor control"
 context: "Embedded systems project"
-technology: "C · MSP430FR2355 · ESP32 · ADC / DAC"
-tags: ["Embedded C", "MSP430", "ESP32", "ADC / DAC"]
+technology: "Embedded C · MSP430FR2355 · ESP32 · UART · PWM · ADC / DAC"
+tags: ["Embedded C", "MSP430", "ESP32", "UART", "PWM", "ADC / DAC"]
 result: "Completed the final course on the first attempt"
 visual: "car"
 image: "/assets/car.webp"
@@ -20,15 +20,15 @@ links: []
 
 ## Hardware and firmware
 
-I programmed an MSP430FR2355 to drive the motors, read two line sensors, and track progress on an LCD. An ESP32 receives wireless commands from my phone.
+I configured two UARTs on the MSP430FR2355 at 115,200 baud. One connected the ESP32 Wi-Fi module to the controller. The other let me monitor serial traffic over USB while testing the car.
 
 <figure><button class="figure-button" data-zoom aria-label="Enlarge: Overhead view of the embedded car showing its motors, batteries, microcontroller boards, and LCD"><img src="/assets/car.webp" alt="Overhead view of the embedded car showing its motors, batteries, microcontroller boards, and LCD" loading="lazy" width="1200" height="800"></button><figcaption>The car’s two controllers, drive motors, sensors, and LCD. Select image to enlarge.</figcaption></figure>
 
 ## Control architecture
 
-<div class="flow"><div><b>01</b><span>Receive a wireless command through the ESP32.</span></div><div><b>02</b><span>Select a driving mode on the MSP430.</span></div><div><b>03</b><span>Set speed with the DAC and drive the motors with PWM.</span></div><div><b>04</b><span>Read both line sensors through the ADC.</span></div><div><b>05</b><span>Show the current maneuver on the LCD.</span></div></div>
+<div class="flow"><div><b>01</b><span>The ESP32 receives a phone command over Wi-Fi and forwards it over UART.</span></div><div><b>02</b><span>A receive interrupt places each byte in a 32-byte ring buffer.</span></div><div><b>03</b><span>The MSP430 main loop parses the command and selects a maneuver.</span></div><div><b>04</b><span>The DAC sets speed and PWM drives the left and right motors.</span></div><div><b>05</b><span>In autonomous mode, two infrared sensors guide steering through the ADC.</span></div></div>
 
-A foreground loop coordinates the maneuvers with timer and serial interrupts. Some sequences use blocking delays. The motor driver caps PWM values and stops the wheels before changing direction.
+Buffering kept command parsing out of the interrupt handler. Timers coordinate motor commands, and the driver stops the wheels before reversing direction. Some maneuvers still use blocking delays.
 
 ## Manual and autonomous modes
 

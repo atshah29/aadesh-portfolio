@@ -4,12 +4,12 @@ order: 2
 title: "C++ Optimization Assistant"
 cardTitle: "C++ Optimization Assistant"
 category: "AI-assisted optimization"
-summary: "Used Clang to guide LLM edits to C/C++ code. The optimizer keeps faster versions that pass output checks."
-description: "I built a local C/C++ optimizer that tests LLM rewrites. It cut average runtime by 66.4% across 22 custom benchmarks compared with Clang -O3 on an Apple M4."
-role: "Personal project · Full-stack development"
+summary: "Built a Python optimizer that uses Clang to guide LLM rewrites of C/C++. It keeps only faster versions that pass output checks."
+description: "I built a Python tool that tests and benchmarks LLM rewrites of C/C++ programs. It cut average runtime by 66.4% across 22 custom benchmarks compared with Clang -O3 on an Apple M4."
+role: "Optimization pipeline · Job orchestration · Web UI"
 context: "Local C/C++ optimization"
-technology: "C++ · Clang · Python · Go · PostgreSQL · FastAPI · React · Docker"
-tags: ["C++", "Clang", "Go", "PostgreSQL", "FastAPI / React", "Applied AI"]
+technology: "Python · Go · Clang · FastAPI · PostgreSQL · React · Docker"
+tags: ["Python", "Go", "Clang", "FastAPI", "PostgreSQL", "Docker"]
 result: "≈70% average execution-time reduction"
 visual: "optimizer"
 image: "/assets/optimizer.webp"
@@ -32,7 +32,7 @@ An LLM can suggest a rewrite that silently changes a result or slows down a prog
 
 ## Job architecture
 
-I moved job execution out of FastAPI and into a Go service. FastAPI validates uploads and queues jobs in PostgreSQL. React tracks progress while Go runs the Python optimizer.
+I separated the API from long-running jobs. FastAPI validates uploads and queues jobs in PostgreSQL. A Go worker launches the Python optimizer and reports progress to the React UI.
 
 <figure class="job-trace" data-job-trace="run" aria-label="Interactive example of an optimization job">
   <div class="trace-controls" role="group" aria-label="Choose a job path" hidden>
@@ -65,7 +65,7 @@ I moved job execution out of FastAPI and into a Go service. FastAPI validates up
 
 ### Why one worker by default?
 
-I defaulted to one worker because concurrent benchmarks compete for CPU time and obscure small gains. When several workers run, PostgreSQL row locks prevent duplicate claims and a claim token blocks stale workers from overwriting results.
+I defaulted to one worker because concurrent benchmarks compete for CPU time and obscure small gains. With multiple workers, each claims a job atomically using PostgreSQL’s `FOR UPDATE SKIP LOCKED`. A claim token prevents stale workers from overwriting results.
 
 ## Optimization workflow
 
@@ -101,7 +101,7 @@ The backend tests each rewrite with fresh fixtures. Every candidate must compile
 
 ### Control the measurement
 
-After warmups, the worker alternates which version runs first. It uses a paired bootstrap across workload rounds and accepts a speedup only when the lower confidence bound clears the configured threshold.
+After warmups, Python alternates which version runs first. It resamples paired timing rounds 2,000 times to estimate the lower bound of a 95% bootstrap confidence interval. That conservative estimate of the speedup must meet the configured threshold.
 
 The worker rejects material slowdowns on individual workloads and baselines under 5 ms. Profiling runs separately to keep instrumentation overhead out of the measurements.
 

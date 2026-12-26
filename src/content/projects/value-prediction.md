@@ -9,7 +9,7 @@ description: "I designed a 32 KB hybrid predictor for an out-of-order RISC-V sim
 role: "Predictor design · Pipeline integration · Evaluation"
 context: "Graduate architecture project · Jan–Apr 2026"
 technology: "C++ · RISC-V · SVP · VTAGE"
-tags: ["C++", "RISC-V", "SVP + VTAGE", "Simulation"]
+tags: ["C++", "RISC-V", "Speculative execution", "SVP + VTAGE"]
 result: "2nd of 60 teams · ≈24% higher harmonic-mean IPC"
 visual: "predictor"
 image: "/assets/value-predictor-preview.webp"
@@ -51,7 +51,7 @@ Follow an instruction through the pipeline to see where the simulator predicts a
 
 <div class="stepper"><div class="mini-label" style="margin-bottom:15px">Full pipeline and recovery</div><div class="step-tabs pipeline-tabs" role="group" aria-label="Instruction stages and recovery"><button data-step="0" aria-pressed="false" aria-controls="pipeline-detail">1. Fetch</button><button data-step="1" aria-pressed="false" aria-controls="pipeline-detail">2. Decode</button><button data-step="2" aria-pressed="false" aria-controls="pipeline-detail">3. Rename 1</button><button data-step="3" aria-pressed="true" aria-controls="pipeline-detail">4. Rename 2</button><button data-step="4" aria-pressed="false" aria-controls="pipeline-detail">5. Dispatch</button><button data-step="5" aria-pressed="false" aria-controls="pipeline-detail">6. Schedule</button><button data-step="6" aria-pressed="false" aria-controls="pipeline-detail">7. Register read</button><button data-step="7" aria-pressed="false" aria-controls="pipeline-detail">8. Execute</button><button data-step="8" aria-pressed="false" aria-controls="pipeline-detail">9. Writeback</button><button data-step="9" aria-pressed="false" aria-controls="pipeline-detail">10. Retire</button><button data-step="10" aria-pressed="false" aria-controls="pipeline-detail">Recovery</button></div><div id="pipeline-detail" aria-live="polite"><h3 id="step-title">Rename 2: predict and checkpoint</h3><p id="step-body">I integrated stride and tagged-history lookup with register renaming, provider selection, and in-flight prediction tracking. Branch checkpoints capture speculative history and the prediction-queue position so later recovery can undo wrong-path work.</p></div></div>
 
-I extended instruction and register state to track predictions, checkpoints, and mispredictions. Recovery must restore register readiness, the VPQ, stride counts, and branch history together.
+I checkpointed the prediction queue’s tail index and wrap bit alongside branch history. On a wrong branch, the simulator walks back to that exact checkpoint, undoing stride counts for discarded instructions while preserving older predictions.
 
 ## Predictor design changes
 

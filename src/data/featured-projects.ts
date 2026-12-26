@@ -12,12 +12,12 @@ export const featuredProjects = {
   },
   'cpp-optimizer': {
     value: '≈70', unit: '%', caption: 'average runtime reduction', context: '22 custom benchmarks',
-    result: 'LLM proposals, validated improvements', left: 'Apple M4 · Clang -O3', right: '22 custom benchmarks',
+    result: 'LLM rewrites tested for speed and correctness', left: 'Python · Go', right: 'Apple M4 · Clang -O3',
     labels: ['Analyze', 'Propose', 'Validate'],
     steps: [
-      { label: 'Analyze', caption: 'Source context + workload evidence', text: 'Clang AST locations guide source-context selection. Workload timings, optional profiling, and recent attempt feedback help focus the next proposal.' },
+      { label: 'Analyze', caption: 'Find the code worth optimizing', text: 'Python uses Clang’s syntax tree to select functions and nearby declarations. Workload timings and optional Callgrind profiles help focus the next edit.' },
       { label: 'Propose', caption: 'A focused edit, applied to a separate copy', text: 'The LLM proposes structured source edits. Valid exact-match edits are applied to a temporary copy, preserving the original and the current best version.' },
-      { label: 'Validate', caption: 'Build → check outputs → measure', text: 'The backend builds each candidate, checks outputs on supplied workloads, and measures performance before retaining an improvement. Rejected edits leave the current best intact.' },
+      { label: 'Validate', caption: 'Build → check outputs → measure', text: 'Python compiles each candidate, compares outputs, and repeats the benchmarks. It keeps a rewrite only if the speedup clears the threshold after accounting for timing noise.' },
     ],
   },
   bcough: {
@@ -32,7 +32,7 @@ export const featuredProjects = {
   },
   'embedded-car': {
     value: '1', unit: 'st', caption: 'attempt completion', context: 'Final examination course',
-    result: 'Wireless control and autonomous line following', left: 'MSP430 + ESP32', right: 'Embedded C',
+    result: 'Wi-Fi control and autonomous line following', left: 'MSP430 + ESP32', right: 'C · UART · PWM',
     labels: ['Sense', 'Correct', 'Follow'],
     steps: [
       { label: 'Sense', caption: 'Read two line sensors', text: 'I calibrated the detectors on black and white surfaces. The controller compares each reading with a shared threshold to tell which sensor is over the line.' },

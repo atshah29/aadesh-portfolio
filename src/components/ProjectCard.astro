@@ -10,7 +10,18 @@ const url = `/projects/${p.slug}/`;
   <div class="project-surface">
     <details class="project-disclosure" data-disclosure="project" data-project={p.slug}>
       <summary aria-controls={`panel-${p.slug}`}>
-        <div class:list={['project-thumb', p.visual]}><img src={p.image} alt={p.imageAlt} loading="lazy" width="1200" height="800" /><span class="thumb-corner" aria-hidden="true">0{index + 1}</span></div>
+        <div class:list={['project-thumb', p.visual]}>
+          <img src={p.image} alt={p.imageAlt} loading="lazy" width={p.visual === 'car' ? 1255 : 1200} height={p.visual === 'car' ? 2048 : 800} />
+          {p.visual === 'car' && <>
+            <svg class="wireless-link" viewBox="0 0 72 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M2 12H20M52 12H70" stroke-dasharray="2 5" />
+              <path d="M25 9Q36 -1 47 9M29 13Q36 7 43 13M33 17Q36 14 39 17" />
+              <circle cx="36" cy="20" r="1.25" fill="currentColor" stroke="none" />
+            </svg>
+            <img src="/assets/car-wireless-control.webp" alt="Phone controls for driving the car over Wi-Fi" loading="lazy" width="875" height="1798" />
+          </>}
+          <span class="thumb-corner" aria-hidden="true">0{index + 1}</span>
+        </div>
         <div class="project-preview">
           <div class="project-num"><span>{String(index + 1).padStart(2, '0')}</span><span>{p.category}</span></div>
           <h3>{p.cardTitle}</h3><p class="project-summary">{p.summary}</p>

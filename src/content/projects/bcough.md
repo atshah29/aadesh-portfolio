@@ -4,12 +4,12 @@ order: 3
 title: "BCough: On-Device Cough Detection"
 cardTitle: "BCough"
 category: "Embedded machine learning"
-summary: "Built a PyTorch cough detector and C audio pipeline. Eight-bit quantization cut model weight storage by about 75%."
+summary: "Trained a PyTorch CNN and wrote C audio preprocessing for on-device cough detection. INT8 quantization cut weight storage by about 75%."
 description: "A wearable sensor picks up vibrations from a cough. Our neural network classifies them on the device in 15–16 ms, using about 20 µJ per inference."
 role: "Model development · Quantization · C preprocessing"
 context: "NC State research · Co-author"
 technology: "PyTorch · Embedded C · MAX78000"
-tags: ["PyTorch", "Embedded C", "Quantization"]
+tags: ["PyTorch", "Embedded C", "INT8 quantization", "MAX78000"]
 result: "Published research · 15–16 ms inference"
 visual: "bcough"
 image: "/assets/bcough-hardware.webp"
